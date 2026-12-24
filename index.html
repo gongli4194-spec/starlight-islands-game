@@ -169,6 +169,17 @@ body.prestart .hud,body.prestart #topBtns,body.prestart #joy,body.prestart #actB
 #dialogue{display:none}
 #dialogue.show{display:block;animation:panelUp .4s cubic-bezier(.2,1.4,.4,1)}
 @keyframes panelUp{from{transform:translateX(-50%) translateY(60px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+.routeBtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.09);border:2px solid rgba(150,225,255,.45);border-radius:16px;color:#fff;padding:13px 16px;margin-bottom:10px;min-height:58px;font-size:15px}
+.routeBtn:hover:not(:disabled){background:rgba(255,210,63,.18);border-color:#ffd23f}
+.routeBtn:disabled{opacity:.5;cursor:default}
+.routeBtn b{font-size:17px}
+.routeBtn .rmeta{display:block;font-size:12.5px;color:#bfe3ff;margin-top:2px;line-height:1.5}
+.routeBtn .ricon{font-size:26px;flex:none}
+.flyRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#saveInfo{margin-top:12px;font-size:13.5px;color:#ffe9a8;text-shadow:0 2px 8px rgba(0,0,0,.8);line-height:1.6}
+#btnNewGame{margin-top:10px;font-size:14px;font-weight:800;color:#dff3ff;background:rgba(8,40,70,.8);border:2px solid rgba(150,225,255,.6);border-radius:99px;padding:10px 26px;min-height:44px}
+#travelBanner{position:fixed;z-index:13;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(6,28,52,.85);border:1.5px solid #ffd23f;border-radius:99px;padding:9px 22px;font-weight:900;font-size:15px;display:none;white-space:nowrap;backdrop-filter:blur(8px)}
+#travelBanner.show{display:block}
 </style>
 </head>
 <body class="prestart">
@@ -179,7 +190,7 @@ body.prestart .hud,body.prestart #topBtns,body.prestart #joy,body.prestart #actB
 <div class="hud" id="quest">
   <span class="qtag">主线任务</span>
   <div id="questTitle">踏上星辉群岛</div>
-  <div id="questDesc">和大木博士聊聊，领取你的冒险指南。</div>
+  <div id="questDesc">五座岛屿与一片大陆在等你。和大木博士聊聊，领取冒险指南。</div>
   <div id="questBarWrap"><div id="questBar"></div></div>
 </div>
 
@@ -209,7 +220,7 @@ body.prestart .hud,body.prestart #topBtns,body.prestart #joy,body.prestart #actB
   </div>
 </div>
 
-<div id="keysHint"><b>W A S D</b> 移动 · <b>Shift</b> 疾跑<br><b>E</b> 互动 / 挑战 · 拖拽旋转视角<br><b>M</b> 地图 · <b>B</b> 图鉴 · 滚轮缩放</div>
+<div id="keysHint"><b>W A S D</b> 移动 · <b>Shift</b> 疾跑<br><b>E</b> 互动 / 挑战 / 乘船 · 拖拽旋转视角<br><b>M</b> 地图 · <b>B</b> 图鉴 · 滚轮缩放</div>
 
 <button id="prompt"><span class="key">E</span><span id="promptText">互动</span></button>
 <div id="toast"><div class="t1" id="toastTitle"></div><div class="t2" id="toastDesc"></div></div>
@@ -252,15 +263,17 @@ body.prestart .hud,body.prestart #topBtns,body.prestart #joy,body.prestart #actB
 <div class="modal" id="mapModal">
   <div class="sheet">
     <button class="closeBtn" data-close="mapModal">✕</button>
-    <h2>🗺️ 星辉群岛地图</h2>
-    <div class="sub">六大区域栖息着不同属性的精灵。北境晶辉遗迹深处，传说中的星尘龙正在沉睡……</div>
+    <h2>🗺️ 世界地图</h2>
+    <div class="sub" id="mapSub">五座岛屿与一片大陆由航线相连。到码头找船夫乘船，解锁新岛屿；集齐大陆徽章后还能乘伙伴飞行。</div>
     <canvas id="bigMap" width="1120" height="1120"></canvas>
     <div class="legend">
-      <span><i style="background:#ffd23f"></i>你</span>
-      <span><i style="background:#ff4757"></i>野生精灵</span>
-      <span><i style="background:#c084fc"></i>传说精灵</span>
-      <span><i style="background:#fff"></i>城镇 / 治疗泉</span>
+      <span><i style="background:#ffd23f"></i>你 / 任务目标★</span>
+      <span><i style="background:#7dd3fc"></i>航线</span>
+      <span><i style="background:#fff"></i>⚓码头</span>
+      <span><i style="background:#ffb703"></i>道馆</span>
+      <span><i style="background:#94a3b8"></i>🔒未解锁</span>
     </div>
+    <div id="flyRow" class="flyRow"></div>
   </div>
 </div>
 
@@ -268,7 +281,7 @@ body.prestart .hud,body.prestart #topBtns,body.prestart #joy,body.prestart #actB
   <div class="sheet">
     <button class="closeBtn" data-close="dexModal">✕</button>
     <h2>📖 精灵图鉴</h2>
-    <div class="sub" id="dexSub">已收服 1 / 8 种精灵。收服后可以把任意精灵设为出战伙伴。</div>
+    <div class="sub" id="dexSub">已收服 1 / 19 种精灵，栖息在五座岛屿与大陆各地。收服后可以把任意精灵设为出战伙伴。</div>
     <div id="dexGrid"></div>
   </div>
 </div>
@@ -282,22 +295,34 @@ body.prestart .hud,body.prestart #topBtns,body.prestart #joy,body.prestart #actB
   </div>
 </div>
 
+<div class="modal" id="routeModal">
+  <div class="sheet" style="width:min(560px,94vw)">
+    <button class="closeBtn" data-close="routeModal">✕</button>
+    <h2 id="routeTitle">⛵ 选择航线</h2>
+    <div class="sub" id="routeSub">渡轮免费。船会在海面上真实航行，沿途能看到航线光点与远方的岛屿。</div>
+    <div id="routeList"></div>
+  </div>
+</div>
+<div id="travelBanner"></div>
+
 <div id="start">
   <div class="startInner">
     <div class="logoBall"></div>
     <h1 class="title">精灵宝可梦 3D</h1>
-    <div class="subtitle">星 辉 群 岛 大 冒 险</div>
-    <p class="startDesc">一座漂浮在云海之上的梦幻岛屿：翡翠森林、熔火火山、镜湖、雪峰与晶辉遗迹。选择你的初始伙伴，探索整张地图，收服 8 种精灵、集齐 3 枚道馆徽章，挑战传说中的星尘龙，成为星辉群岛的冠军训练家！</p>
+    <div class="subtitle">星 辉 群 岛 · 大 世 界 冒 险</div>
+    <p class="startDesc">这不是一座小岛——而是五座岛屿与一片大陆组成的完整地区：星辉岛、珊瑚湾、曜沙岛、霜原岛、雾隐岛与北方的曜辉大陆。乘船跨越星辉海，收服 19 种精灵、集齐 8 枚道馆徽章，最后挑战传说中的星尘龙！</p>
     <div class="starterRow" role="radiogroup" aria-label="选择初始精灵">
       <button class="starterBtn sel" data-id="lei"><div class="sOrb" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),#ffd23f">雷</div><div class="sName">雷芽兽</div><div class="sMeta">电属性 · 速度快<br>克制水 / 飞行</div></button>
       <button class="starterBtn" data-id="yan"><div class="sOrb" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),#ff7b54">焰</div><div class="sName">焰尾狐</div><div class="sMeta">火属性 · 攻击高<br>克制草 / 冰</div></button>
       <button class="starterBtn" data-id="cang"><div class="sOrb" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),#4cc9f0">沧</div><div class="sName">沧澜龟</div><div class="sMeta">水属性 · 血厚防高<br>克制火 / 岩石</div></button>
     </div>
     <div class="featRow">
-      <span class="feat">🏝️ 3D 开放世界</span><span class="feat">🗺️ 全岛地图</span><span class="feat">⚔️ 回合制对战</span><span class="feat">🔴 投球收服</span><span class="feat">🏵️ 道馆徽章</span><span class="feat">🌟 进化与闪光</span>
+      <span class="feat">🏝️ 5岛+大陆大世界</span><span class="feat">⛵ 乘船航行</span><span class="feat">⚔️ 回合制对战</span><span class="feat">🔴 投球收服19种</span><span class="feat">🏵️ 8座道馆</span><span class="feat">💾 自动存档</span>
     </div>
+    <div id="saveInfo" style="display:none"></div>
     <button id="btnStart">▶ 开始冒险</button>
-    <div class="startKeys">WASD / 虚拟摇杆移动 · E 互动 · 拖拽旋转视角 · 手机电脑都能玩</div>
+    <div><button id="btnNewGame" style="display:none">↺ 新游戏（清除存档）</button></div>
+    <div class="startKeys">WASD / 虚拟摇杆移动 · E 互动 / 乘船 · 拖拽旋转视角 · 手机电脑都能玩</div>
   </div>
 </div>
 
@@ -316,7 +341,11 @@ var TYPES={
  "冰":{color:"#a5f3fc",strong:["草","龙"],weak:["火"]},
  "岩石":{color:"#d6a35c",strong:["火","冰","飞行"],weak:["水","草"]},
  "超能":{color:"#f0a6ff",strong:["格斗"],weak:["恶"]},
- "龙":{color:"#c084fc",strong:["龙"],weak:["冰"]}
+ "龙":{color:"#c084fc",strong:["龙"],weak:["冰"]},
+ "地面":{color:"#e0a458",strong:["电","火","岩石"],weak:["水","草","冰"]},
+ "恶":{color:"#8d7bb8",strong:["超能"],weak:["格斗"]},
+ "幽灵":{color:"#7dd3fc",strong:["超能"],weak:["恶"]},
+ "钢":{color:"#cbd5e1",strong:["冰","岩石"],weak:["火","地面"]}
 };
 var SPECIES=[
  {id:"lei",name:"雷芽兽",type:"电",color:0xffd23f,accent:0x8a5a00,shape:"mouse",habitat:"星辉草原",desc:"脸颊的电囊会随着心情噼啪作响，开心时尾巴像小旗子一样摇。",baseHp:46,atk:13,def:8,spd:15,moves:[["电光一闪",11],["十万伏特",17],["雷霆万钧",24],["电光护盾",0]]},
@@ -326,16 +355,28 @@ var SPECIES=[
  {id:"shuang",name:"霜羽鸟",type:"冰",color:0xa5f3fc,accent:0x3a7bd5,shape:"bird",habitat:"霜雪之巅",desc:"翅膀扇出的风带着细雪，在月光下会折射出彩虹。",baseHp:42,atk:14,def:8,spd:16,moves:[["冰砾飞射",11],["暴风雪",17],["极寒冰封",24],["冰晶护盾",0]]},
  {id:"yanjia",name:"岩甲兽",type:"岩石",color:0xd6a35c,accent:0x7c5a2e,shape:"rhino",habitat:"熔火火山",desc:"背上的岩石铠甲比钢铁还硬，睡觉时会伪装成一块巨石。",baseHp:62,atk:14,def:15,spd:5,moves:[["落石攻击",11],["岩石爆破",17],["地裂山崩",24],["岩石铠甲",0]]},
  {id:"huan",name:"幻月猫",type:"超能",color:0xf0a6ff,accent:0x7b2d8b,shape:"cat",habitat:"晶辉遗迹",desc:"额头的月牙宝石能读取梦境，只在黄昏时分现身。",baseHp:45,atk:15,def:8,spd:15,moves:[["念力冲击",11],["幻象光线",17],["月华倾泻",24],["冥想护盾",0]]},
- {id:"xing",name:"星尘龙",type:"龙",color:0xc084fc,accent:0xffd23f,shape:"dragon",habitat:"晶辉遗迹 · 王座",desc:"传说中守护星辉群岛的龙，鳞片里封存着整片星空。",baseHp:78,atk:18,def:13,spd:13,moves:[["龙息喷吐",13],["星尘风暴",19],["苍穹陨落",27],["星辉庇护",0]],legend:true}
+ {id:"xing",name:"星尘龙",type:"龙",color:0xc084fc,accent:0xffd23f,shape:"dragon",habitat:"晶辉遗迹 · 王座",desc:"传说中守护星辉群岛的龙，鳞片里封存着整片星空。",baseHp:78,atk:18,def:13,spd:13,moves:[["龙息喷吐",13],["星尘风暴",19],["苍穹陨落",27],["星辉庇护",0]],legend:true},
+ {id:"shanhu",name:"珊瑚蟹",type:"水",color:0xff8c69,accent:0xff5a7a,shape:"crab",habitat:"珊瑚湾岛 · 珊瑚礁",desc:"钳子上长着活珊瑚，退潮时会把礁石打扮成花园。",baseHp:56,atk:14,def:14,spd:8,moves:[["泡沫钳击",12],["珊瑚巨钳",18],["礁湖怒涛",25],["潮汐护壳",0]]},
+ {id:"haixing",name:"海星灵",type:"超能",color:0xffb3d9,accent:0xffd23f,shape:"star",habitat:"珊瑚湾岛 · 星沙滩",desc:"夜里会浮上海面与星星对视，核心宝石能感应潮汐。",baseHp:48,atk:15,def:10,spd:12,moves:[["星光射线",12],["潮汐念力",18],["银河旋涡",25],["星辉冥想",0]]},
+ {id:"shahuang",name:"沙皇蝎",type:"地面",color:0xe0a458,accent:0x8a5a1e,shape:"scorpion",habitat:"曜沙岛 · 沙丘神殿",desc:"尾针里封存着沙漠的烈日，沙丘下埋着它守护的古城。",baseHp:58,atk:16,def:13,spd:10,moves:[["流沙陷阱",12],["毒针突袭",18],["沙暴葬送",25],["沙铠护体",0]]},
+ {id:"lieyang",name:"烈阳驼",type:"地面",color:0xf2c078,accent:0xc2410c,shape:"camel",habitat:"曜沙岛 · 绿洲",desc:"驼峰里储存的不是水，而是正午的阳光，夜里能照亮商队。",baseHp:64,atk:15,def:12,spd:9,moves:[["热沙践踏",12],["烈阳冲锋",18],["日冕爆裂",25],["绿洲休整",0]]},
+ {id:"xuerong",name:"雪绒羊",type:"冰",color:0xf4f7ff,accent:0x7dd3fc,shape:"sheep",habitat:"霜原岛 · 雪原",desc:"绒毛像新雪一样蓬松，抖一抖就会下一场小雪。",baseHp:60,atk:13,def:13,spd:9,moves:[["雪球连击",12],["冰绒冲撞",18],["极地风暴",25],["雪绒包裹",0]]},
+ {id:"jiguang",name:"极光狐",type:"冰",color:0x9be7d8,accent:0xc084fc,shape:"aurorafox",habitat:"霜原岛 · 极光神社",desc:"尾巴拖着极光的裙摆，只在极光最盛的夜晚现身。",baseHp:50,atk:17,def:10,spd:17,moves:[["极光之刃",12],["幻彩冰晶",18],["天幕极光",26],["极光庇护",0]]},
+ {id:"youying",name:"幽影蝠",type:"恶",color:0x5b4a8a,accent:0xf0a6ff,shape:"bat",habitat:"雾隐岛 · 幽灵古堡",desc:"翅膀扇出的风带着古堡的钟声，能听见百里外的心跳。",baseHp:52,atk:17,def:9,spd:18,moves:[["暗影爪击",12],["夜幕尖啸",19],["深渊俯冲",26],["暗影潜行",0]]},
+ {id:"mudeng",name:"墓灯灵",type:"幽灵",color:0x7dd3fc,accent:0xffd23f,shape:"lantern",habitat:"雾隐岛 · 雾隐墓园",desc:"提着一盏不会熄灭的魂灯，为迷路的旅人照亮回家的路。",baseHp:54,atk:16,def:11,spd:13,moves:[["魂火飘摇",12],["幽冥灯阵",19],["万魂夜行",26],["魂灯守护",0]]},
+ {id:"chilun",name:"齿轮兽",type:"钢",color:0xcbd5e1,accent:0xffb703,shape:"gear",habitat:"曜辉大陆 · 机械之都",desc:"身体由精密齿轮构成，心跳声是整座城市的节拍器。",baseHp:68,atk:17,def:17,spd:8,moves:[["齿轮飞旋",13],["蒸汽重拳",19],["万机轰鸣",27],["合金装甲",0]]},
+ {id:"dianci",name:"磁浮灵",type:"电",color:0xffe45e,accent:0x3a7bd5,shape:"magnet",habitat:"曜辉大陆 · 磁浮轨道",desc:"悬浮在磁轨上方打盹，梦里全是闪电织成的城市。",baseHp:52,atk:17,def:11,spd:19,moves:[["磁轨电弧",13],["电磁风暴",19],["超导雷霆",27],["磁场护盾",0]]},
+ {id:"yunshan",name:"云杉熊",type:"草",color:0x5da85f,accent:0x8a5a2b,shape:"bear",habitat:"曜辉大陆 · 云杉林",desc:"背上长着一片小云杉林，鸟儿们在它背上安家。",baseHp:72,atk:16,def:14,spd:8,moves:[["云杉重掌",13],["林海咆哮",19],["万木森罗",27],["林间休憩",0]]}
 ];
 function speciesById(id){for(var i=0;i<SPECIES.length;i++)if(SPECIES[i].id===id)return SPECIES[i];return SPECIES[0];}
 function makeMon(sp,lv){var maxHp=sp.baseHp+lv*4;return{sp:sp,lv:lv,xp:0,hp:maxHp,maxHp:maxHp,atk:sp.atk+lv*1.4,def:sp.def+lv*1.1,pp:[20,12,6,8],evolved:false,shiny:false};}
 var STATUS={burn:{name:"灼伤",icon:"🔥"},paralyze:{name:"麻痹",icon:"⚡"},freeze:{name:"冰冻",icon:"❄️"},poison:{name:"中毒",icon:"☠️"}};
-function statusForType(type){return {"火":"burn","电":"paralyze","冰":"freeze","草":"poison"}[type]||null;}
+function statusForType(type){return {"火":"burn","电":"paralyze","冰":"freeze","草":"poison","幽灵":"poison","钢":"paralyze","地面":"burn"}[type]||null;}
 var G={
  started:false,mode:"explore",balls:12,coins:60,potions:3,
  party:[makeMon(SPECIES[0],5)],partnerIdx:0,caught:{lei:1},defeated:0,
- questStage:0,champion:false,sound:true,night:false,talkedProf:false
+ questStage:0,champion:false,sound:true,night:false,talkedProf:false,
+ unlocked:{star:true},visited:{star:true},flyUnlocked:false,chests:{},seen:{lei:1},badges:{},ach:{},shinyCaught:0
 };
 function partner(){return G.party[G.partnerIdx];}
 
@@ -364,13 +405,15 @@ function sfx(name){
  else if(name==="coin")tone(1319,.12,"square",.06,1760);
  else if(name==="roar"){tone(110,.7,"sawtooth",.14,55);tone(165,.7,"square",.06,82,.05);}
  else if(name==="flee")tone(700,.3,"sine",.08,300);
+ else if(name==="horn"){tone(196,1.1,"triangle",.16,185);tone(147,1.1,"sine",.14,140,.02);}
+ else if(name==="splash")tone(320,.4,"sine",.07,120);
 }
 
 /* ================= Three 场景 ================= */
 var container=document.getElementById("game");
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0x9fd8f2,90,240);
-var camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,600);
+scene.fog=new THREE.Fog(0x9fd8f2,120,1150); /* 开场远景看群岛，开始后收近 */
+var camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,2400);
 var LOWFX=false;
 try{
  var _tc=document.createElement("canvas"),_gl=_tc.getContext("webgl2")||_tc.getContext("webgl");
@@ -400,7 +443,7 @@ var skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:fa
  uniforms:{top:{value:new THREE.Color(0x2f9be8)},mid:{value:new THREE.Color(0x9fd8f2)},bot:{value:new THREE.Color(0xeaf7ff)}},
  vertexShader:"varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
  fragmentShader:"uniform vec3 top;uniform vec3 mid;uniform vec3 bot;varying vec3 vP;void main(){float h=normalize(vP).y;vec3 c=h>0.12?mix(mid,top,smoothstep(0.12,0.65,h)):mix(bot,mid,smoothstep(-0.25,0.12,h));gl_FragColor=vec4(c,1.0);}"});
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(420,24,16),skyMat));
+var skyMesh=new THREE.Mesh(new THREE.SphereGeometry(950,24,16),skyMat);scene.add(skyMesh);
 var sunBall=new THREE.Mesh(new THREE.SphereGeometry(13,20,16),new THREE.MeshBasicMaterial({color:0xffe98a,fog:false}));
 sunBall.position.set(210,190,120);scene.add(sunBall);
 var moonBall=new THREE.Mesh(new THREE.SphereGeometry(10,20,16),new THREE.MeshBasicMaterial({color:0xf4f7ff,fog:false,transparent:true,opacity:0}));
@@ -412,28 +455,105 @@ function softSprite(){
 }
 var spriteTex=softSprite();
 var starGeo=new THREE.BufferGeometry(),starPos=[];
-for(var si=0;si<900;si++){var th=Math.random()*Math.PI*2,ph=Math.random()*Math.PI*.48,r=390;
+for(var si=0;si<900;si++){var th=Math.random()*Math.PI*2,ph=Math.random()*Math.PI*.48,r=880;
  starPos.push(r*Math.cos(ph)*Math.cos(th),r*Math.sin(ph)+8,r*Math.cos(ph)*Math.sin(th));}
 starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));
 var starMat=new THREE.PointsMaterial({size:2.2,map:spriteTex,transparent:true,opacity:0,depthWrite:false,fog:false,color:0xffffff});
-scene.add(new THREE.Points(starGeo,starMat));
+var starPoints=new THREE.Points(starGeo,starMat);scene.add(starPoints);
 var clouds=[];
 (function(){
  var cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.92,flatShading:true});
- for(var i=0;i<26;i++){
+ for(var i=0;i<38;i++){
   var cl=new THREE.Group(),n=3+Math.floor(Math.random()*4);
   for(var j=0;j<n;j++){var s=new THREE.Mesh(new THREE.SphereGeometry(2.4+Math.random()*3.2,10,8),cm);
    s.position.set(j*3.4-n*1.6,Math.random()*1.2,Math.random()*2.4-1.2);s.scale.y=.55;cl.add(s);}
-  var a=Math.random()*Math.PI*2,rr=55+Math.random()*150;
-  cl.position.set(Math.cos(a)*rr,42+Math.random()*26,Math.sin(a)*rr);
+  cl.position.set(-580+Math.random()*1160,44+Math.random()*30,-660+Math.random()*1000);
   cl.userData.speed=.35+Math.random()*.6;scene.add(cl);clouds.push(cl);
  }
 })();
 
 /* ================= 地形 ================= */
+/* ================= 大世界：5 岛 + 1 大陆 =================
+   星辉岛(起始) → 珊瑚湾岛 → 曜沙岛 → 霜原岛 → 雾隐岛 → 曜辉大陆
+   每块陆地有城镇、码头、道馆、治疗点、商店、居民与隐藏宝箱。 */
+var LANDS=[
+ {id:"star",name:"星辉岛",en:"STARLIGHT ISLE",cx:0,cz:0,rx:82,rz:82,biome:"meadow",baseH:2.6,townH:2.8,arenaH:3,
+  town:{name:"星辉镇",dx:0,dz:44},port:{name:"星辉南码头",dx:14,dz:64,ex:24,ez:88},
+  wildName:"星辉草原",wildEn:"STARLIGHT MEADOW",color:"#57b84e",unlockHint:"",order:0},
+ {id:"coral",name:"珊瑚湾岛",en:"CORAL BAY ISLE",cx:305,cz:195,rx:80,rz:72,biome:"coral",baseH:2.9,townH:3.1,arenaH:3.4,
+  town:{name:"珊瑚港镇",dx:-30,dz:26},port:{name:"珊瑚港码头",dx:-64,dz:4,ex:-86,ez:0},
+  guardian:{dx:34,dz:-30,badge:"coral",sp:"shanhu",lv:13,name:"珊瑚道馆 · 礁湖守卫阿珊"},
+  landmark:{name:"珊瑚拱门",dx:6,dz:-44},chest:{dx:58,dz:36},peaks:[{dx:8,dz:-46,r:24,h:6}],
+  wildName:"珊瑚礁滩",wildEn:"CORAL REEF",color:"#3ec6a7",unlockHint:"收服 3 种精灵后，从星辉南码头乘船前往",order:1,
+  npcs:[
+   {dx:-22,dz:31,name:"杂货店 · 珍珠婆婆",shop:true,hat:0xff8c69,lines:["哎呀，新面孔！珊瑚港镇的海风里都是盐和花香。精灵球和伤药都在我这儿，星币够就随便挑。","礁滩上的珊瑚蟹钳子很硬，草属性和电属性招式对付它最有效。"]},
+   {dx:-52,dz:13,name:"渔夫老海",hat:0xffd23f,lines:["星沙滩的海星灵夜里会发光，像把银河撒在了沙滩上。","想去曜沙岛？先赢下阿珊的珊瑚徽章，渡轮才肯载你去那么远的海。"]},
+   {dx:20,dz:-16,name:"礁滩少年小浪",hat:0x4cc9f0,lines:["东边礁石后面藏着个宝箱，是我爷爷年轻时埋的……我可什么都没说！","海星灵是超能属性，恶属性招式对它效果拔群，可惜我们岛上没有。"]}
+  ]},
+ {id:"desert",name:"曜沙岛",en:"SUNSCORCH ISLE",cx:-305,cz:195,rx:82,rz:74,biome:"desert",baseH:3.4,townH:3.6,arenaH:4,
+  town:{name:"曜沙集镇",dx:28,dz:30},port:{name:"曜沙东码头",dx:66,dz:6,ex:88,ez:2},
+  guardian:{dx:-36,dz:-28,badge:"desert",sp:"lieyang",lv:18,name:"曜沙道馆 · 商队首领萨拉"},
+  landmark:{name:"太阳金字塔",dx:-8,dz:-42},chest:{dx:-62,dz:38},peaks:[{dx:-8,dz:-44,r:30,h:7},{dx:-52,dz:20,r:22,h:5}],
+  wildName:"金色沙丘",wildEn:"GOLDEN DUNES",color:"#e8b34b",unlockHint:"获得珊瑚徽章后，从珊瑚港码头乘船前往",order:2,
+  npcs:[
+   {dx:37,dz:35,name:"集市商人哈桑",shop:true,hat:0xc2410c,lines:["欢迎来到曜沙集镇！沙漠里什么都缺，就是不缺阳光和故事。补给都在这儿。","烈阳驼是地面属性，水属性招式是它的克星——绿洲边就能找到它们。"]},
+   {dx:52,dz:17,name:"旅人阿朵",hat:0x7bed9f,lines:["我从霜原岛来，那边冷得连哈气都结冰。等你拿到曜沙徽章，渡轮就会开往北方。","沙皇蝎藏在沙丘下面，走路时留意沙子冒泡的地方。"]},
+   {dx:-16,dz:-18,name:"考古学者文博士",hat:0xd6a35c,lines:["太阳金字塔是三千年前的遗迹，塔尖在正午会射出一道光柱。","西边沙丘尽头有个宝箱，据说是古代商队留下的。"]}
+  ]},
+ {id:"snow",name:"霜原岛",en:"FROSTWILD ISLE",cx:-305,cz:-215,rx:80,rz:74,biome:"snow",baseH:4,townH:4.3,arenaH:4.8,
+  town:{name:"霜原村",dx:24,dz:32},port:{name:"霜原南码头",dx:46,dz:44,ex:64,ez:62},
+  guardian:{dx:-30,dz:-34,badge:"snow",sp:"jiguang",lv:23,name:"极光道馆 · 神社巫女雪乃"},
+  landmark:{name:"冰晶城堡",dx:-14,dz:-50},chest:{dx:54,dz:-28},peaks:[{dx:-16,dz:-48,r:30,h:13},{dx:-56,dz:-6,r:24,h:9}],
+  wildName:"无垠雪原",wildEn:"ENDLESS SNOWFIELD",color:"#cfe8ff",unlockHint:"获得曜沙徽章后，从曜沙东码头乘船北上",order:3,
+  npcs:[
+   {dx:33,dz:37,name:"小卖部 · 雪姨",shop:true,hat:0xff6b9d,lines:["进来暖和暖和！霜原村的热可可和伤药都是全群岛最好的。","雪绒羊的绒毛能做成最暖和的围巾，不过先得收服它才行哦。"]},
+   {dx:-24,dz:15,name:"滑雪少年阿澈",hat:0x4cc9f0,lines:["冰湖冻得结结实实，我在上面滑了一整个冬天！","极光狐只在极光下现身，雪乃姐姐的极光狐可是道馆的王牌。火属性招式对它最有效。"]},
+   {dx:39,dz:19,name:"村长爷爷",hat:0xffffff,lines:["东边雪崖下埋着个宝箱，是我年轻时藏的，位置……你自己找吧。","拿到极光徽章后，渡轮就能去雾隐岛了。那地方，雾大得很。"]}
+  ]},
+ {id:"ghost",name:"雾隐岛",en:"MISTVEIL ISLE",cx:305,cz:-215,rx:80,rz:74,biome:"ghost",baseH:3.6,townH:3.9,arenaH:4.4,
+  town:{name:"雾隐镇",dx:-28,dz:32},port:{name:"雾隐西码头",dx:-62,dz:18,ex:-84,ez:14},
+  guardian:{dx:30,dz:-32,badge:"ghost",sp:"mudeng",lv:28,name:"雾隐道馆 · 古堡管家夜伯"},
+  landmark:{name:"幽灵古堡",dx:8,dz:-44},chest:{dx:-54,dz:-36},peaks:[{dx:6,dz:-46,r:28,h:9},{dx:-48,dz:-30,r:22,h:6}],
+  wildName:"雾隐墓园",wildEn:"MISTVEIL GRAVEYARD",color:"#7c6bb8",unlockHint:"获得极光徽章后，从霜原南码头乘船前往",order:4,
+  npcs:[
+   {dx:-19,dz:37,name:"夜市老板娘雾姐",shop:true,hat:0x7b2d8b,lines:["雾隐镇的夜市天黑才开张，不过你随时能买补给。","墓灯灵提的魂灯不会熄灭，迷路时跟着它走准没错——前提是别被它打败。"]},
+   {dx:39,dz:23,name:"守墓人老钟",hat:0x33404d,lines:["墓园里的幽影蝠是恶属性，超能招式对它没用，记住喽。","古堡的夜伯管家活了多少岁没人知道，他的墓灯灵更没人打得过……除了未来的你。"]},
+   {dx:-45,dz:-5,name:"诗人沈雾",hat:0xf0a6ff,lines:["雾起时，古堡的钟声会慢一拍。西边枯林深处，埋着我写了一半的诗集和一个宝箱。","拿到雾隐徽章，北方的大陆就向你敞开了。璀璨都的灯火，我在梦里见过。"]}
+  ]},
+ {id:"continent",name:"曜辉大陆",en:"RADIANT CONTINENT",cx:0,cz:-475,rx:195,rz:150,biome:"continent",baseH:4.2,townH:4.4,arenaH:4.8,townR:34,
+  town:{name:"璀璨都",dx:0,dz:76},port:{name:"璀璨都南港",dx:0,dz:124,ex:0,ez:154},
+  guardian:{dx:58,dz:26,badge:"continent",sp:"chilun",lv:32,name:"璀璨道馆 · 机械师齿轮博士"},
+  landmark:{name:"齿轮高塔",dx:-54,dz:18},chest:{dx:-152,dz:-68},peaks:[{dx:-40,dz:-96,r:70,h:15},{dx:70,dz:-88,r:64,h:13},{dx:-140,dz:-40,r:44,h:9}],
+  wildName:"云杉林与原野",wildEn:"SPRUCE WILDS",color:"#6fbf5a",unlockHint:"获得雾隐徽章后，从雾隐西码头乘船北上大陆",order:5,
+  npcs:[
+   {dx:11,dz:83,name:"百货店 · 金掌柜",shop:true,hat:0xffb703,lines:["璀璨都百货，群岛最全的补给！精灵球、伤药，明码标价。","齿轮兽是钢属性，怕火也怕地面。齿轮博士的齿轮兽转起来像一座小山。"]},
+   {dx:-44,dz:29,name:"工程师小葵",hat:0x3a7bd5,lines:["齿轮高塔的钟每到整点会敲响，整座城市都跟着它的节拍走。","磁浮灵在磁轨上方打盹，电属性招式对它没什么用，地面属性才是克星。"]},
+   {dx:89,dz:63,name:"农场主老田",hat:0x2e9e5b,lines:["云杉林里的云杉熊背上长着小树林，温顺得很，就是力气大。","西北雪山脚下有个宝箱，是探险队留下的。拿到璀璨徽章，你就能乘伙伴飞遍群岛啦！"]}
+  ]}
+];
+var ROUTES=[["star","coral"],["coral","desert"],["coral","ghost"],["desert","snow"],["snow","ghost"],["snow","continent"],["ghost","continent"]];
+var BADGE_NAMES={forest:"🌲 翡翠徽章",volcano:"🌋 熔火徽章",ruins:"🔮 晶辉徽章",coral:"🪸 珊瑚徽章",desert:"☀️ 曜沙徽章",snow:"🌌 极光徽章",ghost:"👻 雾隐徽章",continent:"⚙️ 璀璨徽章"};
+var HEALS=[{x:0,z:44,name:"星辉喷泉",land:"star"}];
+var NPCS=[],CHESTS=[],PIERS=[],portBoats={},landGroups={};
+function landById(id){for(var i=0;i<LANDS.length;i++)if(LANDS[i].id===id)return LANDS[i];return LANDS[0];}
+function landXY(L,dx,dz){return{x:L.cx+dx,z:L.cz+dz};}
+function currentLandId(){
+ var best=null,bestQ=1e9;
+ LANDS.forEach(function(L){
+  var dx=(playerPos.x-L.cx)/L.rx,dz=(playerPos.z-L.cz)/L.rz,q=dx*dx+dz*dz;
+  if(q<bestQ){bestQ=q;best=L;}
+ });
+ return bestQ<1.55?best.id:null;
+}
+function routeNeighbors(id){
+ var out=[];
+ ROUTES.forEach(function(r){if(r[0]===id)out.push(r[1]);else if(r[1]===id)out.push(r[0]);});
+ return out;
+}
+
 function noise2(x,z){return Math.sin(x*.11+z*.07)*1.1+Math.sin(x*.045-z*.09)*1.7+Math.cos((x+z)*.06)*.9;}
 function gauss(x,z,cx,cz,r,h){var dx=x-cx,dz=z-cz;return h*Math.exp(-(dx*dx+dz*dz)/(r*r));}
-function terrainH(x,z){
+function originH(x,z){
  var d=Math.sqrt(x*x+z*z);
  var h=2.6+noise2(x,z)*.55;
  h+=gauss(x,z,-44,-44,26,17);          /* 雪峰 */
@@ -446,7 +566,44 @@ function terrainH(x,z){
  h=h*(1-edge)-7*edge;
  return h;
 }
-var PATHS=[[0,46,0,6],[0,6,-34,8],[0,6,30,24],[0,6,0,-40],[30,24,42,-28],[-34,8,-38,-30],[0,-40,0,-52]];
+function landH(L,x,z){
+ var dx=x-L.cx,dz=z-L.cz;
+ var q=Math.sqrt((dx/L.rx)*(dx/L.rx)+(dz/L.rz)*(dz/L.rz));
+ if(q>1.12)return -7;
+ var h=L.baseH+noise2(x*.8,z*.8)*.5;
+ (L.peaks||[]).forEach(function(pk){h+=gauss(x,z,L.cx+pk.dx,L.cz+pk.dz,pk.r,pk.h);});
+ if(L.biome==="desert")h+=Math.max(0,Math.sin(dx*.16+dz*.05))*1.5*Math.min(1,q*1.6);
+ if(L.biome==="coral")h-=gauss(x,z,L.cx+44,L.cz+6,27,1.7); /* 礁湖浅滩 */
+ if(L.biome==="snow")h-=gauss(x,z,L.cx-38,L.cz+18,20,2.4); /* 冰湖 */
+ if(L.biome==="continent")h-=gauss(x,z,L.cx+118,L.cz-6,30,2); /* 大陆湖 */
+ function flatten(tx,tz,r0,r1,target){
+  var d=Math.hypot(x-(L.cx+tx),z-(L.cz+tz));
+  var t=1-THREE.MathUtils.smoothstep(d,r0,r1);
+  h=h*(1-t*.94)+target*(t*.94);
+ }
+ flatten(L.town.dx,L.town.dz,(L.townR||17),(L.townR||17)+15,L.townH);
+ if(L.guardian)flatten(L.guardian.dx,L.guardian.dz,9,19,L.arenaH);
+ flatten(L.port.dx,L.port.dz,6,15,1.75);
+ var edge=THREE.MathUtils.smoothstep(q,.8,1.03);
+ return h*(1-edge)-7*edge;
+}
+function terrainH(x,z){
+ var h=(Math.abs(x)<112&&Math.abs(z)<112)?originH(x,z):-7;
+ for(var i=1;i<LANDS.length;i++){
+  var L=LANDS[i];
+  if(Math.abs(x-L.cx)<L.rx*1.18&&Math.abs(z-L.cz)<L.rz*1.18){
+   var lh=landH(L,x,z);if(lh>h)h=lh;
+  }
+ }
+ return h;
+}
+function landPaths(L){
+ var segs=[[L.port.dx,L.port.dz,L.town.dx,L.town.dz]];
+ if(L.guardian)segs.push([L.town.dx,L.town.dz,L.guardian.dx,L.guardian.dz]);
+ if(L.landmark)segs.push([L.town.dx,L.town.dz,L.landmark.dx,L.landmark.dz]);
+ return segs.map(function(sg){return[L.cx+sg[0],L.cz+sg[1],L.cx+sg[2],L.cz+sg[3]];});
+}
+var PATHS=[[0,46,0,6],[0,6,-34,8],[0,6,30,24],[0,6,0,-40],[30,24,42,-28],[-34,8,-38,-30],[0,-40,0,-52],[2,48,14,64]];
 function distToSeg(x,z,x1,z1,x2,z2){
  var dx=x2-x1,dz=z2-z1,t=((x-x1)*dx+(z-z1)*dz)/(dx*dx+dz*dz);t=Math.max(0,Math.min(1,t));
  var px=x1+t*dx,pz=z1+t*dz;return Math.sqrt((x-px)*(x-px)+(z-pz)*(z-pz));
@@ -478,12 +635,64 @@ function onPath(x,z){for(var i=0;i<PATHS.length;i++){var p=PATHS[i];if(distToSeg
  var ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0}));
  ground.receiveShadow=true;scene.add(ground);
  /* 海洋 */
- var water=new THREE.Mesh(new THREE.CircleGeometry(300,48),
+ var water=new THREE.Mesh(new THREE.CircleGeometry(1350,56),
   new THREE.MeshPhysicalMaterial({color:0x1287c9,transparent:true,opacity:.78,roughness:.15,metalness:0}));
- water.rotation.x=-Math.PI/2;water.position.y=.32;water.name="water";scene.add(water);
+ water.rotation.x=-Math.PI/2;water.position.set(0,.32,-150);water.name="water";scene.add(water);
  var lake=new THREE.Mesh(new THREE.CircleGeometry(17,40),
   new THREE.MeshPhysicalMaterial({color:0x35b6e8,transparent:true,opacity:.8,roughness:.1,metalness:0}));
  lake.rotation.x=-Math.PI/2;lake.position.set(40,.42,30);lake.name="lake";scene.add(lake);
+})();
+
+
+/* 新岛屿与大陆地形（按生态配色，道路与城镇广场一并绘制） */
+(function buildLandTerrains(){
+ var palettes={
+  coral:{base:0x4fbf6a,base2:0x8fe388,sand:0xf7e3ac,rock:0x9a938a,accent:0xff9db0,path:0xf2d492},
+  desert:{base:0xecc26a,base2:0xf7dc96,sand:0xf7e3ac,rock:0xb07a45,accent:0xd98a4b,path:0xfff0c0},
+  snow:{base:0xeaf4ff,base2:0xffffff,sand:0xdcecf7,rock:0x8fa3b8,accent:0xa5f3fc,path:0xc9d9e8},
+  ghost:{base:0x4a5d54,base2:0x5f7a66,sand:0x9a9585,rock:0x5d5a6b,accent:0x8b7bb8,path:0xb8b0a0},
+  continent:{base:0x57b84e,base2:0x86d95e,sand:0xf2d492,rock:0x8d8577,accent:0x3da33d,path:0xd9c9a8}
+ };
+ LANDS.slice(1).forEach(function(L){
+  var pal=palettes[L.biome];
+  var w=L.rx*2.24,d=L.rz*2.24;
+  var segX=LOWFX?44:72,segZ=LOWFX?38:62;
+  if(L.id==="continent"){segX=LOWFX?56:92;segZ=LOWFX?44:72;}
+  var geo=new THREE.PlaneGeometry(w,d,segX,segZ);geo.rotateX(-Math.PI/2);
+  var pos=geo.attributes.position,colors=[];
+  var cBase=new THREE.Color(pal.base),cBase2=new THREE.Color(pal.base2),cSand=new THREE.Color(pal.sand),
+      cRock=new THREE.Color(pal.rock),cSnow=new THREE.Color(0xffffff),cAccent=new THREE.Color(pal.accent),
+      cPath=new THREE.Color(pal.path),cPlaza=new THREE.Color(L.biome==="continent"?0xb9c4cc:0xe8dcc0),tmp=new THREE.Color();
+  var paths=landPaths(L);
+  for(var i=0;i<pos.count;i++){
+   var x=L.cx+pos.getX(i),z=L.cz+pos.getZ(i),h=terrainH(x,z);
+   pos.setY(i,h);
+   var n=(Math.sin(x*1.3+z*1.9)+Math.cos(x*.5-z*.9))*.5+.5;
+   tmp.copy(cBase).lerp(cBase2,n*.75);
+   if(L.biome==="coral"&&h<1.9)tmp.lerp(cAccent,.45);            /* 粉色礁滩 */
+   if(L.biome==="ghost"&&n>.72)tmp.lerp(cAccent,.35);           /* 紫色雾草 */
+   if(L.biome==="continent"&&x>L.cx+62&&z>L.cz+34){              /* 农田格纹 */
+    tmp.copy(((Math.floor((x-L.cx)/9)+Math.floor((z-L.cz)/9))%2===0)?new THREE.Color(0x8fd14f):new THREE.Color(0xe3c878));
+   }
+   if(h<1.25)tmp.copy(cSand);
+   if(h>8.5)tmp.lerp(cRock,Math.min(1,(h-8.5)/5));
+   if(h>13)tmp.lerp(cSnow,Math.min(1,(h-13)/3.5));
+   if(L.biome==="snow"&&h<2.6)tmp.lerp(cAccent,.4);             /* 冰湖面 */
+   var dTown=Math.hypot(x-(L.cx+L.town.dx),z-(L.cz+L.town.dz));
+   if(dTown<(L.townR||17)*.92&&h>1.2)tmp.lerp(cPlaza,.75);
+   for(var pi=0;pi<paths.length;pi++){
+    var sg=paths[pi];
+    if(distToSeg(x,z,sg[0],sg[1],sg[2],sg[3])<2.15&&h>1.15&&h<10){tmp.copy(cPath).lerp(cSand,n*.25);break;}
+   }
+   colors.push(tmp.r,tmp.g,tmp.b);
+  }
+  geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  var ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0}));
+  ground.position.set(L.cx,0,L.cz);ground.receiveShadow=true;
+  var grp=new THREE.Group();grp.add(ground);scene.add(grp);
+  landGroups[L.id]=grp;
+ });
 })();
 
 /* ================= 建模小工具 ================= */
@@ -736,6 +945,485 @@ var profBubble=(function(){
  sp.scale.set(1.1,1.1,1);sp.position.set(3.4,terrainH(3.4,40.5)+3.9,40.5);scene.add(sp);return sp;
 })();
 
+var routeDots=null,routeDotMat=null;
+
+/* ================= 大世界建造：城镇 / 码头 / 地标 / 居民 ================= */
+animated.gears=[];animated.turbines=[];animated.aurora=[];
+function makeSign(x,z,text,parent,ry){
+ var h=Math.max(terrainH(x,z),.8),g=new THREE.Group();g.position.set(x,h,z);g.rotation.y=ry||0;parent.add(g);
+ cyl(.11,.13,2,0x7a4a21,0,1,0,g,8);
+ var board=box(2.3,.68,.12,0xc98d4b,0,1.85,0,g);
+ var cv=document.createElement("canvas");cv.width=320;cv.height=96;var ctx=cv.getContext("2d");
+ ctx.fillStyle="#c98d4b";ctx.fillRect(0,0,320,96);ctx.fillStyle="#4a2c00";
+ ctx.font="bold 42px 'PingFang SC','Microsoft YaHei',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(text,160,50);
+ board.material=new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(cv),roughness:.85});
+ addCollider(x,z,.4);return g;
+}
+function makeBoat(sailColor){
+ var g=new THREE.Group();
+ var hull=box(2.7,1.05,6.4,0x8a5a2b,0,.55,0,g);hull.scale.set(1,1,1);
+ var bow=cone(1.35,2.6,0x8a5a2b,0,.55,4.3,g,4);bow.rotation.x=Math.PI/2;bow.rotation.y=Math.PI/4;bow.scale.set(1,1,.42);
+ box(2.95,.28,6.6,0xa9743f,0,1.12,0,g);
+ box(2.2,.16,5.6,0xd9b380,0,1.28,-.2,g);
+ box(1.9,1.5,2.1,0xffffff,0,2.05,-1.7,g);
+ var roof=cone(1.75,1,0xff4757,0,3.3,-1.7,g,4);roof.rotation.y=Math.PI/4;
+ box(.9,.8,.1,0x9fd8f2,0,2.15,-.62,g);
+ cyl(.09,.11,5.6,0x7a4a21,0,3.9,1.1,g,8);
+ var shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(0,4.6);shape.lineTo(2.9,.5);shape.lineTo(0,0);
+ var sail=new THREE.Mesh(new THREE.ShapeGeometry(shape),
+  new THREE.MeshStandardMaterial({color:sailColor,side:THREE.DoubleSide,roughness:.85}));
+ sail.position.set(.12,1.7,1.1);sail.rotation.y=Math.PI/2;sail.castShadow=true;g.add(sail);
+ var ballMark=sph(.5,0xff4757,.14,3.1,.35,g,1,1,.18);
+ sph(.5,0xffffff,.14,2.86,.35,g,1,.55,.18);
+ box(.08,.55,1.15,0xffd23f,0,6.85,.62,g);
+ var lamp=sph(.3,0xffe9a8,0,2.5,3.6,g);
+ lamp.material=new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffb703,emissiveIntensity:1.1});
+ cyl(.42,.42,.8,0xb08968,-.8,1.75,2.6,g,10);
+ box(.85,.85,.85,0xc98d4b,.75,1.8,2.5,g);
+ g.traverse(function(o){if(o.isMesh)o.castShadow=true;});
+ return g;
+}
+var travelBoat=makeBoat(0xffffff);travelBoat.visible=false;scene.add(travelBoat);
+function buildPort(L,grp){
+ var shore=landXY(L,L.port.dx,L.port.dz),end=landXY(L,L.port.ex,L.port.ez);
+ var dx=end.x-shore.x,dz=end.z-shore.z,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
+ var deckY=1.85;
+ var pier=new THREE.Group();grp.add(pier);
+ var steps=Math.floor(len/1.35);
+ for(var i=0;i<=steps;i++){
+  var t=i/steps,px=shore.x+dx*t,pz=shore.z+dz*t;
+  var plank=box(3.1,.24,1.28,0xa9743f,px,deckY,pz,pier);
+  plank.rotation.y=Math.atan2(ux,uz);
+  if(i%2===0){[-1.35,1.35].forEach(function(off){
+   cyl(.14,.16,deckY+1.6,0x7a4a21,px-uz*off,(deckY-1.2)/2,pz+ux*off,pier,8);});}
+ }
+ var plat=box(4.6,.26,4.6,0xb98a52,end.x,deckY,end.z,pier);plat.rotation.y=Math.atan2(ux,uz);
+ cyl(.45,.45,.9,0xb08968,end.x-uz*1.6,deckY+.55,end.z+ux*1.6,pier,10);
+ box(.95,.95,.95,0xc98d4b,end.x+uz*1.7,deckY+.6,end.z-ux*1.7,pier);
+ [-1,1].forEach(function(sgn){
+  var lx=shore.x+dx*.55-uz*1.7*sgn,lz=shore.z+dz*.55+ux*1.7*sgn;
+  cyl(.08,.1,2.6,0x33404d,lx,deckY+1.3,lz,pier,8);
+  var bulb=sph(.3,0xffe9a8,lx,deckY+2.75,lz,pier);
+  bulb.material=new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffb703,emissiveIntensity:.5});
+  animated.lanterns.push(bulb);
+ });
+ PIERS.push({x1:shore.x,z1:shore.z,x2:end.x,z2:end.z,y:deckY+.14,land:L.id});
+ makeSign(shore.x-uz*2.6,shore.z+ux*2.6,L.port.name,grp,Math.atan2(ux,uz)+Math.PI);
+ var boat=makeBoat(new THREE.Color(L.color).getHex());
+ boat.position.set(end.x-uz*4.1,.32,end.z+ux*4.1);
+ boat.rotation.y=Math.atan2(ux,uz);
+ grp.add(boat);portBoats[L.id]=boat;
+ /* 船夫 */
+ var fx=shore.x+uz*2.4,fz=shore.z-ux*2.4;
+ var npc=buildTrainer(false);
+ npc.position.set(fx,Math.max(terrainH(fx,fz),.8),fz);
+ npc.rotation.y=Math.atan2(ux,uz);
+ cone(.62,.5,0xffd23f,0,3.05,0,npc,12);
+ grp.add(npc);addCollider(fx,fz,.7);
+ NPCS.push({x:fx,z:fz,name:"船夫 · "+L.port.name,ferry:L.id,group:npc,
+  lines:["要乘船吗？渡轮免费，沿着海面上的航线光点走，风浪再大也稳得很。","选好目的地就上船吧——船会在海上真实航行，不是眨眼就到哦。"]});
+}
+function buildHealShrine(L,grp,x,z){
+ var h=terrainH(x,z),g=new THREE.Group();g.position.set(x,h,z);grp.add(g);
+ cyl(2.2,2.5,.7,0xdfe9f2,0,.35,0,g,20);
+ var w=cyl(1.9,1.9,.22,0x35b6e8,0,.72,0,g,20);
+ w.material=new THREE.MeshPhysicalMaterial({color:0x35b6e8,transparent:true,opacity:.85,roughness:.1});
+ [-1.5,1.5].forEach(function(off){cyl(.16,.2,2.6,0xe8e2d4,off,1.6,-1.2,g,10);});
+ box(3.6,.35,.8,0xff4757,0,3,-1.2,g);
+ var orb=sph(.52,0xffd23f,0,2.3,0,g);
+ orb.material=new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xffb703,emissiveIntensity:.85,roughness:.3});
+ animated.crystals.push(orb);
+ var c1=box(1.1,.36,.14,0xff4757,0,3.75,-1.2,g),c2=box(.36,1.1,.14,0xff4757,0,3.75,-1.2,g);
+ c1.material=c2.material=new THREE.MeshStandardMaterial({color:0xff4757,emissive:0xff4757,emissiveIntensity:.5});
+ addCollider(x,z,2.6);
+ HEALS.push({x:x,z:z,y:h,name:L.town.name+"治疗泉",land:L.id});
+ return g;
+}
+function buildShopStall(grp,x,z,ry){
+ var h=terrainH(x,z),g=new THREE.Group();g.position.set(x,h,z);g.rotation.y=ry;grp.add(g);
+ box(3.4,1.1,1.5,0xa9743f,0,.55,0,g);
+ box(3.7,.18,1.8,0xd9b380,0,1.18,0,g);
+ [-1.55,1.55].forEach(function(off){cyl(.09,.11,2.7,0x7a4a21,off,1.35,-.7,g,8);cyl(.09,.11,2.7,0x7a4a21,off,1.35,.75,g,8);});
+ for(var i=0;i<5;i++){
+  var stripe=box(.78,.09,2.3,i%2?0xffffff:0xff6b6b,-1.56+i*.78,2.85,.05,g);
+  stripe.rotation.x=.22;
+ }
+ sph(.3,0xff4757,-1,1.55,.2,g);sph(.3,0xffffff,-.35,1.55,.2,g);sph(.3,0xff4757,.3,1.55,.2,g);
+ cyl(.3,.3,.7,0x9fd8f2,1.15,1.62,.1,g,10);
+ box(.8,.8,.8,0xc98d4b,2.1,.4,.6,g);box(.65,.65,.65,0xb98a52,2.05,1.12,.6,g);
+ addCollider(x,z,2);
+ return g;
+}
+function makeChest(id,x,z,ry,parent,lootText){
+ var h=Math.max(terrainH(x,z),.7);
+ var g=new THREE.Group();g.position.set(x,h,z);g.rotation.y=ry;parent.add(g);
+ box(1.7,.95,1.15,0x8a5a2b,0,.48,0,g);
+ var lid=box(1.78,.42,1.22,0xa9743f,0,1.12,0,g);g.userData.lid=lid;
+ box(.34,.5,.14,0xffd23f,0,.85,.62,g);
+ box(1.74,.16,1.19,0xffd23f,0,.95,0,g);
+ var glow=sph(.5,0xffe98a,0,1.95,0,g);
+ glow.material=new THREE.MeshBasicMaterial({color:0xffe98a,transparent:true,opacity:.55});
+ g.userData.glow=glow;addCollider(x,z,1.1);
+ var chest={id:id,x:x,z:z,y:h,group:g,opened:!!G.chests[id],loot:lootText};
+ if(chest.opened){lid.rotation.x=-1.9;lid.position.y=1.42;glow.visible=false;}
+ CHESTS.push(chest);return chest;
+}
+function buildArena(L,grp){
+ var c=landXY(L,L.guardian.dx,L.guardian.dz),h=terrainH(c.x,c.z);
+ var ring=mesh(new THREE.TorusGeometry(4.6,.16,8,44),
+  new THREE.MeshStandardMaterial({color:new THREE.Color(L.color).getHex(),emissive:new THREE.Color(L.color).getHex(),emissiveIntensity:.55,transparent:true,opacity:.9}),
+  c.x,h+.22,c.z,grp);
+ ring.rotation.x=Math.PI/2;
+ for(var i=0;i<8;i++){
+  var a=i/8*Math.PI*2,px=c.x+Math.cos(a)*6.4,pz=c.z+Math.sin(a)*6.4;
+  cyl(.42,.55,2.6+(i%2)*.9,0xd8cfba,px,terrainH(px,pz)+1.4,pz,grp,8);
+  addCollider(px,pz,.7);
+ }
+ [-5.4,5.4].forEach(function(off){
+  var px=c.x+off,pz=c.z+4.6,ph=terrainH(px,pz);
+  cyl(.09,.11,4.6,0x7a4a21,px,ph+2.3,pz,grp,8);
+  var banner=box(1.15,2.1,.07,new THREE.Color(L.color).getHex(),px,ph+3.4,pz,grp);
+  banner.material=new THREE.MeshStandardMaterial({color:new THREE.Color(L.color).getHex(),roughness:.85,side:THREE.DoubleSide});
+ });
+ makeSign(c.x,c.z+8.6,L.guardian.name.split(" · ")[0],grp,0);
+}
+function scatterLand(L,grp){
+ var paths=landPaths(L),factor=LOWFX?.55:1;
+ function sample(count,cond){
+  var out=[],tries=0;
+  while(out.length<count&&tries<count*22){tries++;
+   var a=rnd()*Math.PI*2,q=Math.sqrt(rnd())*.9;
+   var x=L.cx+Math.cos(a)*q*L.rx,z=L.cz+Math.sin(a)*q*L.rz,h=terrainH(x,z);
+   if(Math.hypot(x-(L.cx+L.town.dx),z-(L.cz+L.town.dz))<(L.townR||17)+5)continue;
+   if(Math.hypot(x-(L.cx+L.port.dx),z-(L.cz+L.port.dz))<10)continue;
+   if(L.guardian&&Math.hypot(x-(L.cx+L.guardian.dx),z-(L.cz+L.guardian.dz))<11)continue;
+   if(L.landmark&&Math.hypot(x-(L.cx+L.landmark.dx),z-(L.cz+L.landmark.dz))<13)continue;
+   var onP=false;
+   for(var i=0;i<paths.length;i++){var sg=paths[i];if(distToSeg(x,z,sg[0],sg[1],sg[2],sg[3])<3){onP=true;break;}}
+   if(onP)continue;
+   if(cond&&!cond(x,z,h))continue;
+   out.push([x,h,z]);
+  }
+  return out;
+ }
+ function inst(geo,m,list,fn){
+  if(!list.length)return null;
+  var im=new THREE.InstancedMesh(geo,m,list.length),d=new THREE.Object3D();
+  list.forEach(function(s,i){d.rotation.set(0,0,0);d.scale.set(1,1,1);fn(d,s,i);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
+  im.castShadow=true;im.receiveShadow=true;grp.add(im);return im;
+ }
+ var trunkG=new THREE.CylinderGeometry(.2,.34,2.2,7);
+ var trees=sample(Math.round(120*factor),function(x,z,h){
+  if(h<1.35||h>10.5)return false;
+  if(L.biome==="continent"&&!(x<L.cx-26||z<L.cz-26))return false;
+  if(L.biome==="desert")return false;
+  return true;
+ });
+ inst(trunkG,mat(L.biome==="ghost"?0x3d3348:0x7a4a21,.95),trees,function(d,s){
+  d.position.set(s[0],s[1]+1.05,s[2]);d.scale.setScalar(.9+rnd()*.8);
+  d.rotation.z=L.biome==="coral"?.16:0;d.rotation.y=rnd()*6;});
+ if(L.biome==="coral"){
+  inst(new THREE.IcosahedronGeometry(1.7,1),new THREE.MeshStandardMaterial({color:0x2fae5f,roughness:.9,flatShading:true}),trees,function(d,s){
+   var sc=.9+rnd()*.7;d.position.set(s[0]+.35,s[1]+2.7*sc,s[2]);d.scale.set(sc*1.25,sc*.5,sc*1.25);d.rotation.y=rnd()*6;});
+  var corals=sample(Math.round(90*factor),function(x,z,h){return h<2.1&&h>-.4;});
+  var cIm=inst(new THREE.ConeGeometry(.42,1.5,7),new THREE.MeshStandardMaterial({roughness:.7,flatShading:true}),corals,function(d,s){
+   d.position.set(s[0],Math.max(s[1],.2)+.55,s[2]);d.scale.setScalar(.7+rnd()*1.1);d.rotation.set((rnd()-.5)*.5,rnd()*6,(rnd()-.5)*.5);});
+  if(cIm){var cc=new THREE.Color();corals.forEach(function(s,i){cc.setHex([0xff8c69,0xff5a7a,0xc084fc,0xffb3d9][i%4]);cIm.setColorAt(i,cc);});
+   if(cIm.instanceColor)cIm.instanceColor.needsUpdate=true;}
+ }else if(L.biome==="snow"||L.biome==="continent"){
+  inst(new THREE.ConeGeometry(1.55,3.9,9),new THREE.MeshStandardMaterial({color:L.biome==="snow"?0x1f6b4a:0x2e7d4f,roughness:.9,flatShading:true}),trees,function(d,s){
+   var sc=.9+rnd()*.85;d.position.set(s[0],s[1]+3.1*sc,s[2]);d.scale.setScalar(sc);d.rotation.y=rnd()*6;});
+ }else if(L.biome==="ghost"){
+  inst(new THREE.ConeGeometry(.16,1.9,6),mat(0x3d3348,.95),trees,function(d,s){
+   d.position.set(s[0]+.55,s[1]+2.5,s[2]);d.rotation.z=-.85;d.rotation.y=rnd()*6;});
+  inst(new THREE.ConeGeometry(.16,1.7,6),mat(0x3d3348,.95),trees,function(d,s){
+   d.position.set(s[0]-.5,s[1]+2.7,s[2]+.2);d.rotation.z=.8;d.rotation.y=rnd()*6;});
+  var shrooms=sample(Math.round(80*factor),function(x,z,h){return h>1.3&&h<8;});
+  inst(new THREE.SphereGeometry(.34,9,7),new THREE.MeshStandardMaterial({color:0xa855f7,emissive:0x7b2d8b,emissiveIntensity:.45,roughness:.6}),shrooms,function(d,s){
+   d.position.set(s[0],s[1]+.3,s[2]);d.scale.set(1,.62,1);});
+ }
+ if(L.biome==="desert"){
+  var cacti=sample(Math.round(85*factor),function(x,z,h){return h>1.6&&h<9;});
+  inst(new THREE.CylinderGeometry(.34,.42,2.4,9),mat(0x2e9e5b,.85),cacti,function(d,s){
+   d.position.set(s[0],s[1]+1.2,s[2]);d.scale.setScalar(.8+rnd()*.8);});
+  inst(new THREE.CylinderGeometry(.2,.24,1.1,8),mat(0x2e9e5b,.85),cacti,function(d,s){
+   d.position.set(s[0]+.55,s[1]+1.55,s[2]);d.rotation.z=-.5;});
+  cacti.forEach(function(s){addCollider(s[0],s[2],.6);});
+ }
+ trees.forEach(function(s){addCollider(s[0],s[2],.55);});
+ var rocks=sample(Math.round(55*factor),function(x,z,h){return h>.7;});
+ inst(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:L.biome==="snow"?0xdcecf7:0x9a938a,roughness:.95,flatShading:true}),rocks,function(d,s){
+  var sc=.4+rnd()*1.25;d.position.set(s[0],s[1]+sc*.35,s[2]);d.scale.set(sc,sc*.72,sc);d.rotation.set(rnd()*3,rnd()*3,rnd()*3);});
+ rocks.forEach(function(s){addCollider(s[0],s[2],.8);});
+ var small=sample(Math.round(190*factor),function(x,z,h){return h>1.3&&h<9;});
+ var smallColor={coral:0xff6b9d,desert:0xd9b380,snow:0xffffff,ghost:0xc084fc,continent:0xffd23f}[L.biome];
+ inst(new THREE.SphereGeometry(.17,8,6),new THREE.MeshStandardMaterial({color:smallColor,roughness:.6,emissive:0x222222}),small,function(d,s){
+  d.position.set(s[0],s[1]+.34,s[2]);d.scale.setScalar(.8+rnd());});
+ inst(new THREE.ConeGeometry(.32,.8,6),new THREE.MeshStandardMaterial({color:L.biome==="desert"?0xc9a86a:(L.biome==="snow"?0xbfe3ff:0x3da33d),roughness:.95,flatShading:true}),small,function(d,s){
+  d.position.set(s[0]+.5,s[1]+.38,s[2]+.4);d.scale.setScalar(.8+rnd());d.rotation.y=rnd()*6;});
+}
+function buildLandmark(L,grp){
+ var c=landXY(L,L.landmark.dx,L.landmark.dz),h=terrainH(c.x,c.z);
+ var g=new THREE.Group();g.position.set(c.x,h,c.z);grp.add(g);
+ if(L.biome==="coral"){
+  var arch=mesh(new THREE.TorusGeometry(7.5,1.15,10,28,Math.PI),
+   new THREE.MeshStandardMaterial({color:0xff8c69,roughness:.7,flatShading:true}),0,.4,0,g);
+  arch.rotation.z=0;
+  for(var i=0;i<14;i++){
+   var a=i/13*Math.PI,px=Math.cos(a)*7.5,py=Math.sin(a)*7.5+.4;
+   cone(.4,1.5,[0xff5a7a,0xc084fc,0xffb3d9][i%3],px,py,0,g,7).rotation.z=-a+Math.PI/2;
+   sph(.42,[0xffd23f,0xff6b9d,0xffffff][i%3],px,py,.9,g);
+  }
+  var shell=sph(2.1,0xffe3ec,-6.5,1,2.5,g,1,.72,1);shell.rotation.z=.5;
+  sph(1.5,0xffb3d9,6.8,.8,2.8,g,1,.7,1);
+  var pearl=sph(.85,0xffffff,-6.5,1.7,3.4,g);
+  pearl.material=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.15,emissive:0xffd9ec,emissiveIntensity:.35});
+  addCollider(c.x-7.5,c.z,1.4);addCollider(c.x+7.5,c.z,1.4);
+ }else if(L.biome==="desert"){
+  var pyr=cone(13,11,0xe3c078,0,5.5,0,g,4);pyr.rotation.y=Math.PI/4;
+  var cap=cone(2.6,2.2,0xffd23f,0,11.4,0,g,4);cap.rotation.y=Math.PI/4;
+  cap.material=new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xffb703,emissiveIntensity:.55,roughness:.35});
+  [-9,9].forEach(function(off){
+   cyl(.7,1.15,7.5,0xd9b380,off,3.75,7.5,g,4);
+   cone(1,1.4,0xffb703,off,8.2,7.5,g,4);
+   addCollider(c.x+off,c.z+7.5,1.2);
+  });
+  box(3.2,1.6,5.5,0xd9b380,0,.8,10.5,g);
+  sph(1.25,0xe3c078,0,2.6,12.6,g);
+  [-1,1].forEach(function(sgn){cone(.34,1.3,0xd9b380,sgn*1.05,3.9,12.4,g,8).rotation.z=-sgn*.4;});
+  addCollider(c.x,c.z,9);
+ }else if(L.biome==="snow"){
+  var iceMat=new THREE.MeshPhysicalMaterial({color:0xbfe9ff,emissive:0x38bdf8,emissiveIntensity:.22,roughness:.18,transparent:true,opacity:.94});
+  var keep=cyl(3.4,4.2,11,0xeaf4ff,0,5.5,0,g,12);keep.material=iceMat;
+  cone(4.6,5.5,0x7dd3fc,0,13.7,0,g,12).material=iceMat;
+  [-6.5,6.5].forEach(function(off){
+   cyl(2,2.6,8,0xeaf4ff,off,4,1.5,g,10).material=iceMat;
+   cone(2.9,4.2,0xa5f3fc,off,10.1,1.5,g,10).material=iceMat;
+   addCollider(c.x+off,c.z+1.5,2.8);
+  });
+  box(11,4.5,1.4,0xdcecf7,0,2.25,4.6,g).material=iceMat;
+  box(2.4,3.6,.4,0x33404d,0,1.8,5.35,g);
+  for(var i=0;i<7;i++){
+   var win=box(.75,1.1,.14,0xffe9a8,-4.5+i*1.5,6.8,3.55,g);
+   win.material=new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffb703,emissiveIntensity:.8});
+  }
+  addCollider(c.x,c.z,4.6);
+  /* 极光缎带 */
+  var cv=document.createElement("canvas");cv.width=256;cv.height=64;var ctx=cv.getContext("2d");
+  var grad=ctx.createLinearGradient(0,0,0,64);
+  grad.addColorStop(0,"rgba(120,255,190,0)");grad.addColorStop(.45,"rgba(120,255,190,.75)");
+  grad.addColorStop(.75,"rgba(192,132,252,.55)");grad.addColorStop(1,"rgba(192,132,252,0)");
+  ctx.fillStyle=grad;ctx.fillRect(0,0,256,64);
+  var tex=new THREE.CanvasTexture(cv);
+  for(var r=0;r<3;r++){
+   var geo=new THREE.PlaneGeometry(150,17,40,1),pp=geo.attributes.position;
+   for(var vi=0;vi<pp.count;vi++){pp.setZ(vi,Math.sin(pp.getX(vi)*.055+r*1.7)*7);}
+   geo.computeVertexNormals();
+   var rib=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false}));
+   rib.position.set(L.cx,58+r*7,L.cz-24+r*16);rib.rotation.y=.35+r*.22;
+   scene.add(rib);animated.aurora.push(rib);
+  }
+ }else if(L.biome==="ghost"){
+  box(11,9,9,0x5d5a6b,0,4.5,0,g);
+  var mainRoof=cone(8.6,5.5,0x4a2d6b,0,11.7,0,g,4);mainRoof.rotation.y=Math.PI/4;
+  [[-6.5,-4],[6.5,-4],[-6.5,4.5],[6.5,4.5]].forEach(function(off,idx){
+   cyl(2.1,2.6,12+idx%2*2.5,0x6b6780,off[0],6,off[1],g,10);
+   cone(3,4.6,0x5b2d8b,off[0],14.6+idx%2*2.5,off[1],g,10);
+   addCollider(c.x+off[0],c.z+off[1],2.9);
+  });
+  box(3,4.6,.5,0x2b2438,0,2.3,4.6,g);
+  for(var i=0;i<9;i++){
+   var wx=-4+(i%3)*4,wy=3.4+Math.floor(i/3)*2.6;
+   var win=box(.85,1.25,.14,i%3?0xffe9a8:0xc084fc,wx,wy,4.56,g);
+   win.material=new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:i%3?0xffb703:0x8b3dff,emissiveIntensity:.95});
+  }
+  var glow=new THREE.PointLight(0xa855f7,1.25,44);glow.position.set(c.x,h+9,c.z+8);scene.add(glow);
+  addCollider(c.x,c.z,6.4);
+  /* 墓园 */
+  var gy=landXY(L,44,16);
+  for(var t2=0;t2<16;t2++){
+   var tx=gy.x-7+(t2%4)*4.4,tz=gy.z-5+Math.floor(t2/4)*3.6,th=terrainH(tx,tz);
+   var stone=box(1.05,1.7,.28,t2%3?0x9a9585:0x7c7a8a,tx,th+.8,tz,grp);
+   stone.rotation.z=(rnd()-.5)*.22;stone.rotation.y=(rnd()-.5)*.5;
+   sph(.52,t2%3?0x9a9585:0x7c7a8a,tx,th+1.62,tz,grp,1,.62,.3);
+   if(t2%4===0)sph(.42,0xff8c42,tx+1,th+.38,tz+.7,grp,1,.82,1);
+  }
+ }else if(L.biome==="continent"){
+  cyl(3.6,4.6,17,0xb9c4cc,0,8.5,0,g,14);
+  cyl(4.4,4.4,1.6,0x8fa3b8,0,17.6,0,g,14);
+  cone(4.2,4.6,0x3a7bd5,0,20.6,0,g,14);
+  var face=cyl(2.7,2.7,.4,0xfff8e6,0,13.5,3.9,g,24);face.rotation.x=Math.PI/2;
+  box(.22,1.9,.16,0x33404d,0,14.2,4.18,g);
+  var hand=box(.22,1.4,.16,0xff4757,.55,13.2,4.18,g);hand.rotation.z=-.9;
+  function gear(r,x,y,z,color){
+   var gg=new THREE.Group();gg.position.set(x,y,z);g.add(gg);
+   var ring=mesh(new THREE.TorusGeometry(r,r*.2,8,26),mat(color,.45),0,0,0,gg);
+   for(var i=0;i<9;i++){
+    var a=i/9*Math.PI*2;
+    var tooth=box(r*.34,r*.42,r*.34,color,Math.cos(a)*r*1.12,Math.sin(a)*r*1.12,0,gg);
+    tooth.rotation.z=a;
+   }
+   cyl(r*.3,r*.3,r*.5,0x33404d,0,0,0,gg,12).rotation.x=Math.PI/2;
+   animated.gears.push(gg);return gg;
+  }
+  gear(3.1,5.6,9.5,2.6,0xffb703);
+  gear(2.1,-5.2,6.8,3,0xcbd5e1);
+  gear(1.5,4.6,4.2,3.6,0xff8c69);
+  addCollider(c.x,c.z,5);
+  /* 风力发电机 */
+  [[-96,58],[112,-34],[86,86]].forEach(function(off){
+   var tx=L.cx+off[0],tz=L.cz+off[1],th=terrainH(tx,tz);
+   var tg=new THREE.Group();tg.position.set(tx,th,tz);tg.rotation.y=rnd()*3;grp.add(tg);
+   cyl(.35,.6,13,0xe8eef2,0,6.5,0,tg,10);
+   var blades=new THREE.Group();blades.position.set(0,13,.7);tg.add(blades);
+   for(var i=0;i<3;i++){
+    var holder=new THREE.Group();holder.rotation.z=i*Math.PI*2/3;blades.add(holder);
+    box(.5,5.2,.14,0xffffff,0,2.7,0,holder);
+   }
+   sph(.55,0xff4757,0,13,.7,tg);
+   animated.turbines.push(blades);addCollider(tx,tz,1);
+  });
+ }
+ makeSign(c.x,c.z+11,L.landmark.name,grp,0);
+}
+function buildCity(L,grp){
+ var town=landXY(L,L.town.dx,L.town.dz);
+ var cv=document.createElement("canvas");cv.width=128;cv.height=256;var ctx=cv.getContext("2d");
+ ctx.fillStyle="#000000";ctx.fillRect(0,0,128,256);
+ for(var r=0;r<10;r++)for(var col=0;col<4;col++){
+  ctx.fillStyle=(r*4+col)%3?"#ffe9a8":"#9fd8f2";
+  ctx.fillRect(12+col*30,14+r*24,18,14);
+ }
+ var winTex=new THREE.CanvasTexture(cv);
+ var spots=[[-24,-16],[-13,-22],[13,-22],[24,-15],[-28,2],[28,3],[-22,17],[22,18],[-36,-6],[36,-5],[-9,-30],[10,-31],[-38,14],[38,15]];
+ var colors=[0xdfe9f2,0xffe3ec,0xdff3ff,0xfff3d6,0xe6ffd9];
+ spots.forEach(function(off,i){
+  var x=town.x+off[0],z=town.z+off[1],h=terrainH(x,z);
+  var bh=8+(i*37%13),bw=6.5+(i%3)*1.4;
+  var tower=box(bw,bh,bw,colors[i%5],x,h+bh/2,z,grp);
+  tower.material=new THREE.MeshStandardMaterial({color:colors[i%5],roughness:.7,emissive:0xffdf9e,emissiveMap:winTex,emissiveIntensity:.5});
+  box(bw+.7,.7,bw+.7,0x5d7a94,x,h+bh+.35,z,grp);
+  if(i%4===0){cyl(.14,.18,3.4,0x33404d,x,h+bh+2.2,z,grp,8);
+   var beacon=sph(.32,0xff4757,x,h+bh+4,z,grp);
+   beacon.material=new THREE.MeshStandardMaterial({color:0xff4757,emissive:0xff4757,emissiveIntensity:1.2});
+   animated.lanterns.push(beacon);}
+  addCollider(x,z,bw*.66);
+ });
+ /* 街灯沿南港大道 */
+ for(var i=0;i<7;i++){
+  var lz=town.z+14+i*6.4;
+  [-3.4,3.4].forEach(function(off){
+   cyl(.09,.12,3.4,0x33404d,town.x+off,terrainH(town.x+off,lz)+1.7,lz,grp,8);
+   var bulb=sph(.34,0xffe9a8,town.x+off,terrainH(town.x+off,lz)+3.55,lz,grp);
+   bulb.material=new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffb703,emissiveIntensity:.4});
+   animated.lanterns.push(bulb);
+  });
+ }
+}
+(function buildWorld(){
+ var townPalettes={
+  coral:{walls:[0xffffff,0xffe3ec,0xdff3ff],roofs:[0x2ec4b6,0xff6b6b,0xff9f1a]},
+  desert:{walls:[0xf7e3c0,0xffe8cc,0xf2d5a0],roofs:[0xc2410c,0xb5651d,0xd97706]},
+  snow:{walls:[0xffffff,0xeaf4ff,0xffe3ec],roofs:[0x3a7bd5,0x7b2d8b,0xff6b6b]},
+  ghost:{walls:[0xd8d2e8,0xcac2dc,0xe2d8f0],roofs:[0x4a2d6b,0x33404d,0x7b2d8b]},
+  continent:{walls:[0xffffff],roofs:[0x3a7bd5]}
+ };
+ LANDS.forEach(function(L){
+  var grp=L.id==="star"?scene:landGroups[L.id];
+  buildPort(L,grp);
+  if(L.id==="star")return;
+  var town=landXY(L,L.town.dx,L.town.dz);
+  makeSign(town.x+4.5,town.z+6.5,L.town.name,grp,.4);
+  buildHealShrine(L,grp,town.x-7,town.z-5);
+  if(L.id==="continent")buildCity(L,grp);
+  else{
+   var pal=townPalettes[L.biome];
+   [[-12,-8],[12,-9],[-13,8],[13,9],[1,-15]].forEach(function(off,i){
+    var hx=town.x+off[0],hz=town.z+off[1];
+    var hg=house(hx,hz,Math.atan2(-off[0],-off[1]),pal.walls[i%3],pal.roofs[i%3],i===4);
+    grp.add(hg);
+   });
+   /* 镇中心小广场喷泉/篝火/市集棚 */
+   if(L.biome==="desert"){
+    for(var ti=0;ti<3;ti++){
+     var tx=town.x-6+ti*6,tz=town.z+13;
+     cyl(2.1,2.4,1.7,0xffe8cc,tx,terrainH(tx,tz)+.85,tz,grp,10);
+     cone(2.9,1.9,[0xff6b6b,0x2ec4b6,0xffb703][ti],tx,terrainH(tx,tz)+2.65,tz,grp,10);
+     addCollider(tx,tz,2.4);
+    }
+    var oasis=landXY(L,36,-16);
+    var pond=cyl(6.5,6.5,.3,0x35b6e8,oasis.x,terrainH(oasis.x,oasis.z)+.32,oasis.z,grp,24);
+    pond.material=new THREE.MeshPhysicalMaterial({color:0x35b6e8,transparent:true,opacity:.85,roughness:.1});
+   }
+   if(L.biome==="snow"){
+    var fire=new THREE.PointLight(0xff8c42,1.1,20);
+    fire.position.set(town.x,terrainH(town.x,town.z)+2,town.z+11);scene.add(fire);
+    cyl(1.3,1.6,.6,0x8d8577,town.x,terrainH(town.x,town.z)+.3,town.z+11,grp,10);
+    var flame=cone(.75,1.9,0xff8c42,town.x,terrainH(town.x,town.z)+1.5,town.z+11,grp,10);
+    flame.material=new THREE.MeshStandardMaterial({color:0xff8c42,emissive:0xff6a00,emissiveIntensity:1.4,transparent:true,opacity:.95});
+    animated.crystals.push(flame);
+   }
+   if(L.biome==="coral"){
+    [-9,0,9].forEach(function(off,i){
+     var ux=town.x+off,uz=town.z+16;
+     cyl(.09,.11,2.9,0xffffff,ux,terrainH(ux,uz)+1.45,uz,grp,8);
+     cone(2.3,1,[0xff6b9d,0xffd23f,0x2ec4b6][i],ux,terrainH(ux,uz)+3.15,uz,grp,12);
+    });
+   }
+   if(L.biome==="ghost"){
+    for(var li=0;li<6;li++){
+     var a=li/6*Math.PI*2,lx=town.x+Math.cos(a)*10.5,lz=town.z+Math.sin(a)*10.5;
+     cyl(.09,.12,3,0x33404d,lx,terrainH(lx,lz)+1.5,lz,grp,8);
+     var bulb=sph(.36,0xc084fc,lx,terrainH(lx,lz)+3.2,lz,grp);
+     bulb.material=new THREE.MeshStandardMaterial({color:0xc084fc,emissive:0x8b3dff,emissiveIntensity:.9});
+     animated.lanterns.push(bulb);
+    }
+   }
+  }
+  /* 居民与商店 */
+  (L.npcs||[]).forEach(function(n){
+   var p=landXY(L,n.dx,n.dz);
+   var npc=buildTrainer(false);
+   npc.position.set(p.x,terrainH(p.x,p.z),p.z);
+   npc.rotation.y=Math.atan2(town.x-p.x,town.z-p.z);
+   cone(.58,.55,n.hat||0xff4757,0,3.02,0,npc,12);
+   grp.add(npc);addCollider(p.x,p.z,.7);
+   if(n.shop)buildShopStall(grp,p.x+2.8,p.z+1.2,Math.atan2(town.x-p.x,town.z-p.z));
+   NPCS.push({x:p.x,z:p.z,name:n.name,lines:n.lines,shop:!!n.shop,group:npc});
+  });
+  buildArena(L,grp);
+  buildLandmark(L,grp);
+  scatterLand(L,grp);
+  var cp=landXY(L,L.chest.dx,L.chest.dz);
+  makeChest(L.id,cp.x,cp.z,rnd()*3,grp,L.name+"的隐藏宝藏");
+ });
+ /* 航线光点：海面上标出每条航线 */
+ var dotPositions=[];
+ ROUTES.forEach(function(r,ri){
+  var A=landById(r[0]),B=landById(r[1]);
+  var a=landXY(A,A.port.ex,A.port.ez),b=landXY(B,B.port.ex,B.port.ez);
+  var mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;
+  var dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+  var cx=mx-dz/len*36*(ri%2?1:-1),cz=mz+dx/len*36*(ri%2?1:-1);
+  var n=Math.max(14,Math.floor(len/22));
+  for(var i=1;i<n;i++){
+   var t=i/n;
+   var x=(1-t)*(1-t)*a.x+2*(1-t)*t*cx+t*t*b.x;
+   var z=(1-t)*(1-t)*a.z+2*(1-t)*t*cz+t*t*b.z;
+   dotPositions.push([x,z]);
+  }
+ });
+ var dotMat=new THREE.MeshBasicMaterial({color:0x9be7ff,transparent:true,opacity:.85});
+ var dots=new THREE.InstancedMesh(new THREE.SphereGeometry(.62,8,6),dotMat,dotPositions.length);
+ var dummy=new THREE.Object3D();
+ dotPositions.forEach(function(dp,i){
+  dummy.position.set(dp[0],1.1,dp[1]);dummy.updateMatrix();
+  dots.setMatrixAt(i,dummy.matrix);
+ });
+ scene.add(dots);routeDots=dots;routeDotMat=dotMat;
+})();
+
 /* ================= 精灵建模 ================= */
 function eyes(g,y,z,gap,r){
  sph(r||.09,0x1c2733,-gap,y,z,g);sph(r||.09,0x1c2733,gap,y,z,g);
@@ -839,6 +1527,183 @@ function buildCreature(sp){
   sph(.2,a,0,1.22,-.5,ctail);
   var ring=mesh(new THREE.TorusGeometry(.78,.045,8,36),new THREE.MeshStandardMaterial({color:0xf0a6ff,emissive:0xc44dff,emissiveIntensity:.8,transparent:true,opacity:.85}),0,1.05,0,g);
   ring.rotation.x=Math.PI/2.25;parts.ring=ring;
+ }else if(sp.shape==="crab"){
+  sph(.78,c,0,.68,0,g,1.15,.72,1);
+  sph(.55,0xffb3a0,0,.86,.18,g,1.1,.55,.9);
+  for(var ci=0;ci<6;ci++){var ca=ci/6*6.28;cone(.16,.72,[0xff5a7a,0xc084fc,0xffb3d9][ci%3],Math.cos(ca)*.5,1.3,Math.sin(ca)*.42,g,7).rotation.z=-Math.cos(ca)*.5;}
+  [-1,1].forEach(function(s){
+   cyl(.07,.09,.62,c,s*.34,1.18,.55,g,8);
+   sph(.17,0xffffff,s*.36,1.56,.62,g);sph(.085,0x1c2733,s*.36,1.6,.76,g);
+   var claw=sph(.46,c,s*1.05,.78,.62,g,1,1.12,1.25);
+   cone(.24,.72,a,s*1.18,1.28,.86,g,9).rotation.x=-.5;
+   for(var li=0;li<3;li++){cyl(.09,.11,.95,c,s*.92,.34,.34-li*.42,g,8).rotation.z=s*1.05;}
+   parts.ears.push(claw);
+  });
+  sph(.14,0xff6b9d,-.3,.72,.72,g,1,.7,.45);sph(.14,0xff6b9d,.3,.72,.72,g,1,.7,.45);
+ }else if(sp.shape==="star"){
+  var starShape=new THREE.Shape();
+  for(var si2=0;si2<10;si2++){var sang=-Math.PI/2+si2*Math.PI/5,sr=si2%2?.52:1.05;
+   var sx2=Math.cos(sang)*sr,sy2=Math.sin(sang)*sr;
+   if(si2===0)starShape.moveTo(sx2,sy2);else starShape.lineTo(sx2,sy2);}
+  starShape.closePath();
+  var starMesh=mesh(new THREE.ExtrudeGeometry(starShape,{depth:.42,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:2}),mat(c,.6),0,1.28,-.2,g);
+  var core2=sph(.3,a,0,1.32,.34,g);
+  core2.material=new THREE.MeshStandardMaterial({color:a,emissive:0xffb703,emissiveIntensity:.95,roughness:.25});
+  eyes(g,1.52,.4,.2,.09);sph(.07,0xff6b9d,0,1.34,.46,g);
+  sph(.13,0xffffff,-.55,1.05,.3,g);sph(.11,0xffffff,.58,1.5,.3,g);sph(.1,0xffffff,.1,.72,.32,g);
+  var sring=mesh(new THREE.TorusGeometry(1.18,.045,8,36),new THREE.MeshStandardMaterial({color:0xffb3d9,emissive:0xff6b9d,emissiveIntensity:.8,transparent:true,opacity:.85}),0,1.28,0,g);
+  sring.rotation.x=Math.PI/2.3;parts.ring=sring;
+ }else if(sp.shape==="scorpion"){
+  sph(.72,c,0,.72,0,g,1,.78,1.35);
+  sph(.5,c,0,.82,.82,g,1,.82,1);
+  eyes(g,.98,1.24,.22,.09);
+  [-1,1].forEach(function(s){
+   sph(.4,c,s*.88,.72,.95,g,1,.9,1.3);
+   cone(.2,.66,a,s*1.02,1.05,1.3,g,9).rotation.x=-.6;
+   for(var li2=0;li2<3;li2++){cyl(.09,.11,1,c,s*.78,.36,.42-li2*.48,g,8).rotation.z=s*1.1;}
+  });
+  var stail=new THREE.Group();stail.position.set(0,.9,-.9);g.add(stail);parts.tail=stail;
+  sph(.34,c,0,.32,-.3,stail);sph(.3,c,0,.82,-.42,stail);sph(.26,c,0,1.3,-.3,stail);
+  cone(.17,.72,0x8a2d1e,0,1.82,-.12,stail,9).rotation.x=.55;
+  for(var spi=0;spi<4;spi++){cone(.14,.42,a,0,1.28,.5-spi*.42,g,7);}
+ }else if(sp.shape==="camel"){
+  sph(.72,c,0,1.12,0,g,.95,.92,1.35);
+  sph(.46,c,0,1.72,-.08,g,1,.95,1.1);
+  var sunOrb=sph(.34,0xffd23f,0,2.28,-.08,g);
+  sunOrb.material=new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xffb703,emissiveIntensity:1});
+  cyl(.27,.38,.95,c,0,1.78,.72,g,11).rotation.x=.5;
+  sph(.42,c,0,2.28,1.05,g,.9,.95,1.1);
+  cone(.19,.52,c,0,2.14,1.5,g,9).rotation.x=Math.PI/2.2;
+  eyes(g,2.42,1.38,.18,.09);
+  [-1,1].forEach(function(s){
+   cyl(.16,.19,1.15,c,s*.4,.58,.52,g,10);cyl(.16,.19,1.15,c,s*.4,.58,-.56,g,10);
+   sph(.22,a,s*.4,.12,.56,g,1,.5,1.25);sph(.22,a,s*.4,.12,-.52,g,1,.5,1.25);
+   var ear2=cone(.15,.44,c,s*.36,2.68,.92,g,8);ear2.rotation.z=-s*.5;parts.ears.push(ear2);
+  });
+  box(.95,.22,1.15,0xc2410c,0,1.62,-.08,g);
+  cyl(.08,.11,.85,c,0,1.05,-1.05,g,8).rotation.x=.55;
+  sph(.17,a,0,.62,-1.28,g);
+ }else if(sp.shape==="sheep"){
+  sph(.78,c,0,1.02,0,g,1,.95,1.15);
+  for(var wi=0;wi<9;wi++){var wa=wi/9*6.28;sph(.36,c,Math.cos(wa)*.55,1.28+Math.sin(wi*2.4)*.3,Math.sin(wa)*.62,g);}
+  sph(.44,0x5d6b7a,0,1.42,.88,g,.92,.95,1);
+  eyes(g,1.56,1.26,.18,.09);sph(.09,0xffb3c1,0,1.36,1.3,g);
+  sph(.4,c,0,1.92,.82,g,1,.72,1);
+  [-1,1].forEach(function(s){
+   cyl(.14,.17,.85,0x5d6b7a,s*.38,.44,.42,g,9);cyl(.14,.17,.85,0x5d6b7a,s*.38,.44,-.48,g,9);
+   sph(.18,0x33404d,s*.38,.1,.46,g,1,.55,1.2);sph(.18,0x33404d,s*.38,.1,-.44,g,1,.55,1.2);
+   var horn2=mesh(new THREE.TorusGeometry(.27,.09,8,18,Math.PI*1.35),mat(a,.55),s*.48,1.66,.82,g);
+   horn2.rotation.z=s*1.9;parts.ears.push(horn2);
+   var ear3=sph(.2,0x5d6b7a,s*.52,1.42,.78,g,1.25,.5,.7);ear3.rotation.z=-s*.5;
+  });
+  sph(.3,c,0,1.2,-.95,g);
+  var flake=cone(.2,.5,a,0,2.32,.82,g,6);flake.material=new THREE.MeshStandardMaterial({color:a,emissive:0x38bdf8,emissiveIntensity:.6});
+ }else if(sp.shape==="aurorafox"){
+  sph(.6,c,0,.78,0,g,.95,.9,1.25);
+  sph(.46,c,0,1.3,.62,g);
+  cone(.24,.62,0xeafcff,0,1.14,1.12,g,10).rotation.x=Math.PI/2.2;
+  sph(.09,0x223344,0,1.22,1.38,g);
+  [-1,1].forEach(function(s){
+   var ear4=cone(.21,.78,c,s*.3,1.96,.5,g,8);ear4.rotation.z=-s*.2;parts.ears.push(ear4);
+   cone(.11,.42,a,s*.3,1.94,.57,g,8).rotation.z=-s*.2;
+   cyl(.15,.17,.72,c,s*.34,.36,.42,g,10);cyl(.15,.17,.72,c,s*.34,.36,-.48,g,10);
+   sph(.19,0xffffff,s*.34,.1,.46,g,1,.55,1.25);sph(.19,0xffffff,s*.34,.1,-.44,g,1,.55,1.25);
+  });
+  sph(.42,0xeafcff,0,1.02,.78,g,1,.85,.7);
+  eyes(g,1.42,1.02,.2,.09);
+  var atail=new THREE.Group();atail.position.set(0,.95,-.7);g.add(atail);parts.tail=atail;
+  [0x7bedc8,0x7dd3fc,0xc084fc].forEach(function(col,idx){
+   var rib=sph(.4,col,(idx-1)*.3,.42+idx*.16,-.42-idx*.22,atail,.72,1.35,1.15);
+   rib.material=new THREE.MeshPhysicalMaterial({color:col,emissive:col,emissiveIntensity:.4,transparent:true,opacity:.92,roughness:.35});
+  });
+ }else if(sp.shape==="bat"){
+  sph(.56,c,0,1.12,0,g,.95,1,1.05);
+  sph(.46,c,0,1.78,.22,g);
+  [-1,1].forEach(function(s){
+   var ear5=cone(.19,.72,c,s*.3,2.36,.14,g,8);ear5.rotation.z=-s*.24;parts.ears.push(ear5);
+   cone(.1,.42,0xf0a6ff,s*.3,2.34,.22,g,8).rotation.z=-s*.24;
+   var wing=new THREE.Group();wing.position.set(s*.48,1.5,-.05);g.add(wing);parts.wings.push(wing);
+   var memb=sph(.85,a,s*.92,.05,-.22,wing,1.45,.13,.95);
+   memb.material=new THREE.MeshPhysicalMaterial({color:a,emissive:0x7b2d8b,emissiveIntensity:.3,transparent:true,opacity:.9,roughness:.4});
+   sph(.55,c,s*1.28,-.28,-.42,wing,1.2,.11,.72);
+   cyl(.06,.06,.42,c,s*.24,.48,.1,g,8);
+   cone(.11,.3,0xffffff,s*.15,1.52,.62,g,7).rotation.x=Math.PI;
+  });
+  eyes(g,1.9,.62,.19,.1);
+  sph(.08,0xff6b9d,0,1.72,.66,g);
+  sph(.34,0xe9d5ff,0,1.02,.34,g,.85,.95,.7);
+  cone(.26,.8,c,0,.86,-.72,g,8).rotation.x=-Math.PI/2.3;
+ }else if(sp.shape==="lantern"){
+  var robe=cone(.72,1.55,c,0,.95,0,g,14);
+  robe.material=new THREE.MeshPhysicalMaterial({color:c,emissive:0x1d6fb8,emissiveIntensity:.3,transparent:true,opacity:.94,roughness:.4});
+  sph(.5,0xf4fbff,0,1.98,.08,g);
+  eyes(g,2.08,.52,.19,.1);
+  sph(.09,0x33404d,0,1.88,.56,g,1,1.25,.6);
+  sph(.13,0xffb3d9,-.34,1.9,.44,g,1,.7,.45);sph(.13,0xffb3d9,.34,1.9,.44,g,1,.7,.45);
+  cone(.52,.85,0x33404d,0,2.62,.02,g,12);
+  cyl(.72,.72,.12,0x33404d,0,2.28,.02,g,16);
+  [-1,1].forEach(function(s){
+   cyl(.11,.13,.78,c,s*.62,1.42,.22,g,9).rotation.z=s*.65;
+   sph(.16,0xf4fbff,s*.88,1.18,.3,g);
+  });
+  var lampG=new THREE.Group();lampG.position.set(1.02,1.12,.42);g.add(lampG);parts.tail=lampG;
+  cyl(.05,.05,.5,0x7a4a21,0,.28,0,lampG,7);
+  box(.52,.62,.52,0x33404d,0,-.18,0,lampG);
+  var soul=sph(.27,a,0,-.18,0,lampG);
+  soul.material=new THREE.MeshStandardMaterial({color:a,emissive:0xffb703,emissiveIntensity:1.5});
+  parts.flame=soul;
+  var lring=mesh(new THREE.TorusGeometry(.85,.04,8,32),new THREE.MeshStandardMaterial({color:0x7dd3fc,emissive:0x38bdf8,emissiveIntensity:.8,transparent:true,opacity:.8}),0,.5,0,g);
+  lring.rotation.x=Math.PI/2;parts.ring=lring;
+ }else if(sp.shape==="gear"){
+  var gearBody=new THREE.Group();gearBody.position.set(0,1.25,0);g.add(gearBody);parts.ring=gearBody;
+  var gring=mesh(new THREE.TorusGeometry(.82,.3,10,26),mat(c,.4),0,0,0,gearBody);
+  for(var gi=0;gi<9;gi++){var ga=gi/9*Math.PI*2;
+   var tooth=box(.34,.44,.5,c,Math.cos(ga)*1.08,Math.sin(ga)*1.08,0,gearBody);tooth.rotation.z=ga;}
+  sph(.58,0xe8eef2,0,1.25,.18,g,1,1,.78);
+  eyes(g,1.42,.68,.21,.095);
+  box(.42,.13,.1,0x33404d,0,1.1,.72,g);
+  var gem2=sph(.2,a,0,1.86,.42,g);
+  gem2.material=new THREE.MeshStandardMaterial({color:a,emissive:0xffb703,emissiveIntensity:1});
+  [-1,1].forEach(function(s){
+   cyl(.15,.18,.78,c,s*.78,1.15,.1,g,10).rotation.z=s*.7;
+   sph(.24,a,s*1.08,.82,.12,g);
+   cyl(.18,.21,.62,c,s*.38,.32,.05,g,10);
+   box(.46,.2,.62,0x5d7a94,s*.38,.1,.12,g);
+   var ear6=cyl(.09,.09,.55,a,s*.52,1.98,.1,g,8);ear6.rotation.z=-s*.5;parts.ears.push(ear6);
+   sph(.14,0xff4757,s*.66,2.24,.1,g);
+  });
+ }else if(sp.shape==="magnet"){
+  sph(.62,c,0,1.42,0,g);
+  sph(.48,0xfff8e6,0,1.3,.3,g,.9,.95,.75);
+  eyes(g,1.6,.82,.2,.095);sph(.07,0xc2410c,0,1.44,.88,g);
+  var bolt=cone(.2,.72,a,0,2.32,0,g,5);bolt.rotation.z=.35;
+  bolt.material=new THREE.MeshStandardMaterial({color:a,emissive:0x3a7bd5,emissiveIntensity:.7});
+  [-1,1].forEach(function(s){
+   var mag=mesh(new THREE.TorusGeometry(.42,.16,9,20,Math.PI),mat(s<0?0xff4757:0x3a7bd5,.45),s*.78,1.5,0,g);
+   mag.rotation.z=s<0?Math.PI/2:-Math.PI/2;parts.wings.push(mag);
+   sph(.17,0xffffff,s*.78,1.08,.3,g);sph(.17,0xffffff,s*.78,1.92,-.3,g);
+  });
+  var mring=mesh(new THREE.TorusGeometry(.92,.05,8,36),new THREE.MeshStandardMaterial({color:0xffe45e,emissive:0xffb703,emissiveIntensity:.9,transparent:true,opacity:.88}),0,1.05,0,g);
+  mring.rotation.x=Math.PI/2.25;parts.ring=mring;
+  cone(.3,.75,c,0,.62,-.2,g,9).rotation.x=Math.PI;
+ }else if(sp.shape==="bear"){
+  sph(.8,c,0,1.05,0,g,1,.98,1.18);
+  sph(.56,0xd9b380,0,.98,.42,g,.88,.95,.72);
+  sph(.52,c,0,1.95,.52,g);
+  cone(.24,.55,0xd9b380,0,1.82,1.02,g,10).rotation.x=Math.PI/2.2;
+  sph(.1,0x332222,0,1.9,1.28,g);eyes(g,2.1,.98,.2,.09);
+  [-1,1].forEach(function(s){
+   sph(.24,c,s*.42,2.42,.42,g);sph(.13,0xd9b380,s*.42,2.42,.58,g);
+   cyl(.24,.28,.95,c,s*.72,1.12,.3,g,11).rotation.z=s*.35;
+   sph(.28,0x5d4632,s*.9,.68,.36,g,1,.8,1.15);
+   cyl(.26,.3,.8,c,s*.44,.42,.42,g,11);cyl(.26,.3,.8,c,s*.44,.42,-.5,g,11);
+   sph(.3,0x5d4632,s*.44,.12,.5,g,1,.52,1.25);sph(.3,0x5d4632,s*.44,.12,-.42,g,1,.52,1.25);
+  });
+  for(var ti2=0;ti2<3;ti2++){
+   cone(.3,1.05,0x1f6b4a,(ti2-1)*.42,2.05,-.28-Math.abs(ti2-1)*.18,g,8);
+   cyl(.07,.09,.4,0x7a4a21,(ti2-1)*.42,1.5,-.28-Math.abs(ti2-1)*.18,g,7);
+  }
+  sph(.3,c,0,1.22,-.92,g);
  }else if(sp.shape==="dragon"){
   sph(.78,c,0,1.25,0,g,.95,1,1.35);
   sph(.6,0xf3e8ff,0,1.12,.34,g,.8,.95,.95);
@@ -907,6 +1772,15 @@ function spawnWild(spId,x,z,lv,opts){
   shiny:shiny,trainer:!!opts.trainer,badge:opts.badge||null,guardianName:opts.guardianName||null};
  wilds.push(w);return w;
 }
+[["coral",[["shanhu",36,-6,9],["shanhu",52,18,11],["haixing",18,-38,10],["haixing",44,-34,12],["cang",58,-2,9]]],
+ ["desert",[["shahuang",-20,6,14],["shahuang",-48,-8,16],["lieyang",6,-24,15],["lieyang",-30,34,13],["yanjia",-58,8,16]]],
+ ["snow",[["xuerong",-14,8,19],["xuerong",24,-18,20],["jiguang",-44,-16,21],["jiguang",6,-40,22],["shuang",-58,26,20]]],
+ ["ghost",[["youying",18,6,24],["youying",48,-8,26],["mudeng",-16,-22,25],["mudeng",36,34,24],["huan",-40,8,26]]],
+ ["continent",[["chilun",34,52,27],["chilun",84,8,29],["dianci",-34,44,28],["dianci",12,-34,30],["yunshan",-96,18,27],["yunshan",-70,-44,29],["lei",70,72,26]]]
+].forEach(function(entry){
+ var L=landById(entry[0]);
+ entry[1].forEach(function(sp){SPAWNS.push([sp[0],L.cx+sp[1],L.cz+sp[2],sp[3]]);});
+});
 SPAWNS.forEach(function(s){spawnWild(s[0],s[1],s[2],s[3]);});
 /* 道馆守护者（训练家对战，不可收服，胜利得徽章） */
 var GUARDIANS=[
@@ -914,6 +1788,11 @@ var GUARDIANS=[
  {sp:"yan",x:32,z:-27,lv:12,badge:"volcano",name:"熔火道馆 · 锻造师炎刚",npc:[29.5,-24.5]},
  {sp:"huan",x:-7,z:-41,lv:14,badge:"ruins",name:"晶辉道馆 · 占星师月璃",npc:[-4.5,-38.5]}
 ];
+LANDS.slice(1).forEach(function(L){
+ var gp=landXY(L,L.guardian.dx,L.guardian.dz);
+ GUARDIANS.push({sp:L.guardian.sp,x:gp.x,z:gp.z,lv:L.guardian.lv,badge:L.guardian.badge,
+  name:L.guardian.name,npc:[gp.x-3.2,gp.z+3.4],land:L.id});
+});
 GUARDIANS.forEach(function(gd){
  var w=spawnWild(gd.sp,gd.x,gd.z,gd.lv,{trainer:true,badge:gd.badge,guardianName:gd.name});
  w.group.rotation.y=.8;
@@ -922,23 +1801,12 @@ GUARDIANS.forEach(function(gd){
  npc.rotation.y=Math.atan2(gd.x-gd.npc[0],gd.z-gd.npc[1]);
  scene.add(npc);addCollider(gd.npc[0],gd.npc[1],.7);
  var ring=mesh(new THREE.TorusGeometry(1.7,.07,8,36),
-  new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xffb703,emissiveIntensity:.9,transparent:true,opacity:.85}),
+  new THREE.MeshStandardMaterial({color:gd.land?new THREE.Color(landById(gd.land).color).getHex():0xffd23f,emissive:0xffb703,emissiveIntensity:.9,transparent:true,opacity:.85}),
   gd.x,Math.max(terrainH(gd.x,gd.z),.45)+.18,gd.z,scene);
  ring.rotation.x=Math.PI/2;
 });
-/* 隐藏宝箱：西海岸礁石后 */
-var chestPos=new THREE.Vector3(-56,0,30),chestOpened=false,chestGroup=null;
-(function chest(){
- var h=Math.max(terrainH(chestPos.x,chestPos.z),.7);chestPos.y=h;
- chestGroup=new THREE.Group();chestGroup.position.copy(chestPos);chestGroup.rotation.y=.9;scene.add(chestGroup);
- box(1.7,.95,1.15,0x8a5a2b,0,.48,0,chestGroup);
- var lid=box(1.78,.42,1.22,0xa9743f,0,1.12,0,chestGroup);chestGroup.userData.lid=lid;
- box(.34,.5,.14,0xffd23f,0,.85,.62,chestGroup);
- box(1.74,.16,1.19,0xffd23f,0,.95,0,chestGroup);
- var glow=sph(.5,0xffe98a,0,1.9,0,chestGroup);
- glow.material=new THREE.MeshBasicMaterial({color:0xffe98a,transparent:true,opacity:.55});
- chestGroup.userData.glow=glow;addCollider(chestPos.x,chestPos.z,1.1);
-})();
+/* 隐藏宝箱：西海岸礁石后（每块陆地各一个） */
+makeChest("star",-56,30,.9,scene,"西海岸礁石后的秘密宝藏");
 var partnerMesh=null;
 function refreshPartnerMesh(){
  if(partnerMesh)scene.remove(partnerMesh);
@@ -1018,14 +1886,39 @@ function updateHUD(){
  $("potionLabel").textContent="×"+G.potions;
  updateQuest();
 }
+function questInfo(){
+ var c=caughtCount(),cur=currentLandId();
+ function viaPort(destId,title,desc,pct){
+  var dest=landById(destId);
+  if(cur===destId){
+   var gp=landXY(dest,dest.guardian.dx,dest.guardian.dz);
+   return{title:title,desc:desc,pct:pct,target:{x:gp.x,z:gp.z,label:dest.guardian.name.split(" · ")[0],land:destId}};
+  }
+  var fromId=cur||"star",from=landById(fromId);
+  var pp=landXY(from,from.port.dx,from.port.dz);
+  return{title:title,desc:desc,pct:pct,target:{x:pp.x,z:pp.z,label:"去"+from.port.name+"乘船",land:fromId}};
+ }
+ if(G.questStage===0||!G.talkedProf)
+  return{title:"拜访大木博士",desc:"博士就在星辉镇喷泉旁，头顶有「!」标记。走过去按 E 聊聊，他会告诉你群岛的航线。",pct:4,target:{x:3.4,z:40.5,label:"大木博士",land:"star"}};
+ if(!G.unlocked.coral)
+  return{title:"初露锋芒：收服 3 种精灵",desc:"已收服 "+c+" / 3 种。集齐后，星辉南码头的渡轮就会开通去珊瑚湾岛的航线。先削弱野生精灵再投球！",pct:6+c*3,target:{x:-20,z:8,label:"森林/草原精灵",land:"star"}};
+ if(!G.badges.coral)
+  return viaPort("coral","第一站 · 珊瑚湾岛","从星辉南码头乘船去珊瑚湾岛，在珊瑚港镇补给后挑战珊瑚道馆的阿珊（Lv.13），赢得珊瑚徽章。出发前不妨先练练级、挑战翡翠道馆。",16);
+ if(!G.badges.desert)
+  return viaPort("desert","第二站 · 曜沙岛","从珊瑚港码头乘船西行去曜沙岛，挑战曜沙道馆的萨拉（Lv.18）。地面属性怕水，带上水系伙伴！",30);
+ if(!G.badges.snow)
+  return viaPort("snow","第三站 · 霜原岛","从曜沙东码头乘船北上去霜原岛，挑战极光道馆的雪乃（Lv.23）。冰属性怕火，焰尾狐会大显身手。",44);
+ if(!G.badges.ghost)
+  return viaPort("ghost","第四站 · 雾隐岛","从霜原南码头乘船去雾隐岛，挑战雾隐道馆的夜伯（Lv.28）。幽灵属性怕恶，幽影蝠就在墓园里。",58);
+ if(!G.badges.continent)
+  return viaPort("continent","终点站 · 曜辉大陆","从雾隐西码头乘船北上大陆，在璀璨都挑战齿轮博士（Lv.32），赢得最后一枚璀璨徽章！",72);
+ if(!G.champion)
+  return{title:"最终挑战：星尘龙",desc:"8 枚徽章集齐，飞行已解锁（打开世界地图点「飞往」）！回星辉岛晶辉遗迹的王座，挑战苏醒的星尘龙，成为群岛冠军！",pct:88,target:{x:0,z:-52,label:"星尘龙",land:"star"}};
+ return{title:"🏆 星辉群岛冠军",desc:"你征服了五座岛屿与大陆！图鉴还差 "+Math.max(0,SPECIES.length-c)+" 种，乘船或飞行去各地集齐 "+SPECIES.length+" 种精灵吧。",pct:100,target:{x:0,z:44,label:"星辉镇",land:"star"}};
+}
 function updateQuest(){
- var c=caughtCount(),title,desc,pct;
- if(G.questStage===0){title="拜访大木博士";desc="博士就在喷泉旁，头顶有「!」标记。走过去按 E 聊聊。";pct=8;}
- else if(c<3){title="初露锋芒：收服 3 种精灵";desc="已收服 "+c+" / 3 种。先削弱野生精灵的体力，再投球更容易成功！草原、森林、镜湖都有精灵。";pct=c/3*100;}
- else if(c<6){title="环岛巡礼：收服 6 种精灵";desc="已收服 "+c+" / 6 种。火山、雪峰与遗迹的精灵更强，记得回喷泉治疗、找博士补给。";pct=c/6*100;}
- else if(!G.champion){title="最终挑战：星尘龙";desc="前往北方晶辉遗迹的王座，收服或击败传说中的星尘龙（Lv.15）！";pct=86;}
- else{title="🏆 星辉群岛冠军";desc="你已征服整座岛屿！继续收服全部 8 种精灵，或在夜幕下欣赏星空吧。";pct=100;}
- $("questTitle").textContent=title;$("questDesc").textContent=desc;$("questBar").style.width=pct+"%";
+ var q=questInfo();
+ $("questTitle").textContent=q.title;$("questDesc").textContent=q.desc;$("questBar").style.width=q.pct+"%";
 }
 
 /* ================= 特效 ================= */
@@ -1066,7 +1959,22 @@ var currentZone="";
 function zoneAt(x,z){
  for(var i=0;i<ZONES.length;i++){var zn=ZONES[i],dx=x-zn.x,dz=z-zn.z;
   if(dx*dx+dz*dz<zn.r*zn.r)return zn;}
- return {name:"环岛海岸",en:"ISLAND COAST"};
+ var lid=currentLandId();
+ if(!lid)return{name:"星辉海域",en:"STARLIGHT SEA"};
+ var L=landById(lid);
+ var town=landXY(L,L.town.dx,L.town.dz);
+ if(Math.hypot(x-town.x,z-town.z)<(L.townR||17)+7)return{name:L.town.name,en:L.en};
+ var port=landXY(L,L.port.dx,L.port.dz);
+ if(Math.hypot(x-port.x,z-port.z)<13)return{name:L.port.name,en:L.en};
+ if(L.guardian){
+  var gp=landXY(L,L.guardian.dx,L.guardian.dz);
+  if(Math.hypot(x-gp.x,z-gp.z)<15)return{name:L.guardian.name.split(" · ")[0],en:L.en};
+ }
+ if(L.landmark){
+  var lm=landXY(L,L.landmark.dx,L.landmark.dz);
+  if(Math.hypot(x-lm.x,z-lm.z)<19)return{name:L.landmark.name,en:L.en};
+ }
+ return{name:L.wildName,en:L.wildEn};
 }
 var zoneTimer=null;
 function checkZone(){
@@ -1084,18 +1992,24 @@ function checkZone(){
 /* ================= 互动 ================= */
 var nearTarget=null;
 function findNear(){
- var best=null,bestD=5.2;
+ var best=null,bestD=5.4;
  wilds.forEach(function(w){if(!w.alive)return;
   var d=playerPos.distanceTo(w.group.position);
   if(d<bestD){bestD=d;best={kind:"wild",wild:w,label:w.trainer?("挑战 "+w.guardianName):("挑战 "+(w.shiny?"✨闪光":"")+w.sp.name+" Lv."+w.mon.lv)};}});
- if(!chestOpened){
-  var dc=playerPos.distanceTo(chestPos);
-  if(dc<4.6&&dc<bestD){best={kind:"chest",label:"打开隐藏宝箱"};bestD=dc;}
- }
+ CHESTS.forEach(function(ch){if(ch.opened)return;
+  var d=Math.hypot(playerPos.x-ch.x,playerPos.z-ch.z);
+  if(d<4.6&&d<bestD){best={kind:"chest",chest:ch,label:"打开隐藏宝箱"};bestD=d;}});
  var dp=Math.hypot(playerPos.x-3.4,playerPos.z-40.5);
  if(dp<4.6&&dp<bestD){best={kind:"prof",label:"和大木博士聊天"};bestD=dp;}
- var dh=Math.hypot(playerPos.x-healPos.x,playerPos.z-healPos.z);
- if(dh<5.6&&dh<bestD){best={kind:"heal",label:"在星辉喷泉治疗全队"};bestD=dh;}
+ HEALS.forEach(function(heal){
+  var d=Math.hypot(playerPos.x-heal.x,playerPos.z-heal.z);
+  if(d<5.8&&d<bestD){best={kind:"heal",heal:heal,label:"在"+heal.name+"治疗全队"};bestD=d;}});
+ NPCS.forEach(function(npc){
+  var d=Math.hypot(playerPos.x-npc.x,playerPos.z-npc.z);
+  if(d<5&&d<bestD){
+   bestD=d;
+   best={kind:"npc",npc:npc,label:npc.ferry?("⛵ 在"+landById(npc.ferry).port.name+"乘船"):(npc.shop?("🛒 "+npc.name):("💬 和"+npc.name+"聊天"))};
+  }});
  return best;
 }
 function tryInteract(){
@@ -1103,30 +2017,43 @@ function tryInteract(){
  var t=nearTarget||findNear();if(!t)return;
  if(t.kind==="wild")startBattle(t.wild);
  else if(t.kind==="prof")talkProf();
- else if(t.kind==="heal")healAtFountain();
- else if(t.kind==="chest")openChest();
+ else if(t.kind==="heal")healAtFountain(t.heal);
+ else if(t.kind==="chest")openChest(t.chest);
+ else if(t.kind==="npc")talkNPC(t.npc);
 }
-function healAtFountain(){
+function talkNPC(npc){
+ if(npc.group)npc.group.rotation.y=Math.atan2(playerPos.x-npc.x,playerPos.z-npc.z);
+ showDialogue(npc.name,npc.lines,function(){
+  if(npc.ferry)openRouteModal(npc.ferry);
+  else if(npc.shop)openMenu();
+ });
+}
+function healAtFountain(heal){
+ heal=heal||HEALS[0];
  G.party.forEach(function(m){m.hp=m.maxHp;m.pp=[20,12,6,8];});
  var extra="";
- if(G.balls<4){G.balls+=6;extra="博士留下的补给箱里还有 6 颗精灵球，一并收下了！";}
+ if(G.balls<4){G.balls+=6;extra="补给箱里还有 6 颗精灵球，一并收下了！";}
  sfx("heal");
- burst(new THREE.Vector3(healPos.x,healPos.y+3.2,healPos.z),0x7bed9f,46,4.5,.5);
+ var hy=heal.y!==undefined?heal.y:terrainH(heal.x,heal.z);
+ burst(new THREE.Vector3(heal.x,hy+3.2,heal.z),0x7bed9f,46,4.5,.5);
  burst(playerPos.clone().add(new THREE.Vector3(0,2,0)),0xffd23f,30,3.5,.45);
- toast("✨ 全队恢复健康！","星辉喷泉的泉水闪闪发光，所有精灵的体力都回满了。"+extra);
- updateHUD();
+ toast("✨ 全队恢复健康！",heal.name+"的泉水闪闪发光，所有精灵的体力与 PP 都回满了。"+extra);
+ updateHUD();saveGame();
 }
-function openChest(){
- if(chestOpened)return;chestOpened=true;
- G.balls+=8;G.potions+=3;G.coins+=150;
+function openChest(chest){
+ if(!chest||chest.opened)return;chest.opened=true;G.chests[chest.id]=true;
+ var order=landById(chest.id).order;
+ var balls=8+order*2,potions=3+order,coins=150+order*130;
+ G.balls+=balls;G.potions+=potions;G.coins+=coins;
  sfx("catch");setTimeout(function(){sfx("coin");},350);
- var lid=chestGroup.userData.lid;
+ var lid=chest.group.userData.lid;
  tween(.7,function(k){lid.rotation.x=-k*1.9;lid.position.y=1.12+k*.3;});
- chestGroup.userData.glow.visible=false;
- burst(chestPos.clone().add(new THREE.Vector3(0,1.8,0)),0xffd23f,64,5.5,.5);
- floatText(chestPos.clone().add(new THREE.Vector3(0,3.4,0)),"宝藏!","#ffd23f");
- toast("🎁 隐藏宝箱！","西海岸礁石后的秘密宝藏：精灵球 +8、伤药 +3、星币 +150。探索的回报！",5200);
- updateHUD();checkAchievements();
+ chest.group.userData.glow.visible=false;
+ var pos=new THREE.Vector3(chest.x,chest.y,chest.z);
+ burst(pos.clone().add(new THREE.Vector3(0,1.8,0)),0xffd23f,64,5.5,.5);
+ floatText(pos.clone().add(new THREE.Vector3(0,3.4,0)),"宝藏!","#ffd23f");
+ toast("🎁 隐藏宝箱！",chest.loot+"：精灵球 +"+balls+"、伤药 +"+potions+"、星币 +"+coins+"。探索的回报！",5200);
+ updateHUD();checkAchievements();saveGame();
 }
 /* 对话 */
 var dlgLines=[],dlgIdx=0;
@@ -1152,23 +2079,229 @@ function talkProf(){
   G.talkedProf=true;G.questStage=1;G.balls+=6;G.potions+=2;profBubble.visible=false;
   showDialogue("大木博士",[
    "哦！你就是今天抵达星辉群岛的新人训练家吧？我是大木博士，研究这座岛上的精灵已经四十年啦。",
-   "这座岛有六大区域：草原、翡翠森林、镜湖、熔火火山、霜雪之巅，还有北方的晶辉遗迹。每个区域都栖息着不同属性的精灵。",
-   "先收服 3 种精灵练练手吧！诀窍是：先用招式把野生精灵的体力打低，再投掷精灵球，成功率会高很多。属性克制时伤害翻倍哦！",
-   "这些精灵球和伤药你拿着（精灵球 +6，伤药 +2）。受伤了就回镇上的星辉喷泉治疗。等你集齐 6 种精灵，就去挑战遗迹王座上的星尘龙吧！"
+   "星辉群岛可不止这一座岛！东边有珊瑚湾岛，西边有曜沙岛，北边还有霜原岛、雾隐岛和一整片曜辉大陆——五座岛加一块大陆，19 种精灵、8 座道馆！",
+   "先收服 3 种精灵练练手吧！集齐后，镇南边星辉南码头的渡轮就会开通去珊瑚湾岛的航线。诀窍是：先把野生精灵的体力打低，再投球，成功率会高很多。属性克制时伤害翻倍哦！",
+   "这些精灵球和伤药你拿着（精灵球 +6，伤药 +2）。受伤了就回各城镇的治疗泉。每座岛都有道馆，集齐 8 枚徽章后，遗迹王座上的星尘龙就会苏醒——那才是最终挑战！"
   ],function(){toast("🎒 获得补给","精灵球 +6 · 伤药 +2。去草原上找野生精灵吧，靠近后按 E 挑战！");updateHUD();});
  }else if(caughtCount()<3){
-  showDialogue("大木博士",["已经收服 "+caughtCount()+" 种啦，干得不错！草原的雷芽兽、森林的森灵鹿、镜湖的沧澜龟都比较温顺。","记住：体力越低越好收服。电克水、水克火、火克草，把属性表记在心里！"]);
- }else if(caughtCount()<6){
+  showDialogue("大木博士",["已经收服 "+caughtCount()+" 种啦，干得不错！草原的雷芽兽、森林的森灵鹿、镜湖的沧澜龟都比较温顺。","收服满 3 种，星辉南码头就开通去珊瑚湾岛的航线。记住：体力越低越好收服，属性克制伤害翻倍！"]);
+ }else if(!G.badges.continent){
   G.balls+=3;
-  showDialogue("大木博士",["了不起！你已经有冠军的样子了。火山和雪峰的精灵等级更高，先把伙伴练到 Lv.10 以上再深入。","这 3 颗精灵球送你。幻月猫只在遗迹出没，它是超能属性，小心它的幻象光线！"],function(){updateHUD();});
+  var nextLand=LANDS.filter(function(L){return L.guardian&&!G.badges[L.guardian.badge];})[0];
+  showDialogue("大木博士",["了不起！你的足迹已经跨越群岛了。下一站是"+(nextLand?nextLand.name:"大陆")+"，任务栏里写着从哪个码头出发。","这 3 颗精灵球送你。各岛的治疗泉和商店都在城镇里，出发前记得补给。"],function(){updateHUD();saveGame();});
  }else if(!G.champion){
   G.potions+=2;
-  showDialogue("大木博士",["星尘龙就在晶辉遗迹的王座上，Lv.15，龙属性。冰系招式对它效果拔群！","带上这两瓶伤药。去吧，少年——让传说成为你的伙伴！"],function(){updateHUD();});
+  showDialogue("大木博士",["8 枚徽章集齐了！星尘龙在晶辉遗迹的王座上苏醒了，力量远胜从前。冰系招式对它效果拔群！","打开世界地图就能乘伙伴飞回来。带上这两瓶伤药，去吧——让传说成为你的伙伴！"],function(){updateHUD();saveGame();});
  }else{
-  showDialogue("大木博士",["冠军训练家！星辉群岛的精灵们都在传颂你的名字。","图鉴还差 "+(8-caughtCount())+" 种就集齐了。夜晚的岛屿有萤火虫和星空，值得慢慢逛。"]);
+  showDialogue("大木博士",["冠军训练家！五座岛屿与大陆的精灵们都在传颂你的名字。","图鉴还差 "+(SPECIES.length-caughtCount())+" 种就集齐了。乘船或飞行，去各地慢慢逛吧。"]);
  }
- updateHUD();
+ updateHUD();checkUnlocks(true);saveGame();
 }
+
+/* ================= 解锁 / 航线 / 飞行 / 存档 ================= */
+function checkUnlocks(announce){
+ var newly=[];
+ function unlock(id){if(!G.unlocked[id]){G.unlocked[id]=true;newly.push(landById(id).name);}}
+ if(caughtCount()>=3)unlock("coral");
+ if(G.badges.coral)unlock("desert");
+ if(G.badges.desert)unlock("snow");
+ if(G.badges.snow)unlock("ghost");
+ if(G.badges.ghost)unlock("continent");
+ if(G.badges.continent&&!G.flyUnlocked){
+  G.flyUnlocked=true;newly.push("飞行快速旅行");
+  applyLegendBoost();
+ }
+ if(newly.length&&announce&&G.started){
+  setTimeout(function(){
+   toast("🧭 新航线开通！","已解锁：<b>"+newly.join("、")+"</b>。"+(G.flyUnlocked&&G.badges.continent?"打开世界地图，点「飞往」就能乘伙伴飞遍群岛！":"看任务栏的下一站，去码头找船夫乘船吧！"),5600);
+   sfx("level");
+  },900);
+ }
+ if(newly.length)updateHUD();
+ return newly;
+}
+function applyLegendBoost(){
+ wilds.forEach(function(w){
+  if(w.legend&&!G.champion&&w.mon.lv<34){
+   w.mon=makeMon(w.sp,34);
+   w.mon.maxHp=Math.round(w.mon.maxHp*1.3);w.mon.hp=w.mon.maxHp;
+  }
+ });
+}
+var travel=null;
+function bezPoint(a,c,b,t){
+ var u=1-t;
+ return{x:u*u*a.x+2*u*t*c.x+t*t*b.x,z:u*u*a.z+2*u*t*c.z+t*t*b.z};
+}
+function openRouteModal(fromId){
+ var from=landById(fromId);
+ $("routeTitle").textContent="⛵ "+from.port.name+" · 选择航线";
+ $("routeSub").textContent="从"+from.name+"出发的渡轮航线（免费）。船会在海面上真实航行，沿航线光点抵达目的地。";
+ var list=$("routeList");list.innerHTML="";
+ routeNeighbors(fromId).forEach(function(destId){
+  var dest=landById(destId),unlocked=!!G.unlocked[destId];
+  var btn=document.createElement("button");btn.className="routeBtn";btn.disabled=!unlocked;
+  var badgeTxt=dest.guardian?(G.badges[dest.guardian.badge]?" · "+BADGE_NAMES[dest.guardian.badge]+" ✓":" · 道馆："+dest.guardian.name.split(" · ")[0]):"";
+  btn.innerHTML='<span class="ricon">'+(unlocked?"⛵":"🔒")+'</span><span><b>'+dest.name+'</b> · '+dest.town.name+
+   '<span class="rmeta">'+(unlocked?("抵达 "+dest.port.name+badgeTxt+" · 野生精灵 "+dest.wildName):("尚未解锁："+dest.unlockHint))+"</span></span>";
+  btn.addEventListener("click",function(){
+   $("routeModal").classList.remove("show");
+   sailTo(fromId,destId);
+  });
+  list.appendChild(btn);
+ });
+ $("routeModal").classList.add("show");sfx("click");
+}
+function sailTo(fromId,destId){
+ if(G.mode!=="explore"||travel)return;
+ var from=landById(fromId),dest=landById(destId);
+ var a=landXY(from,from.port.ex,from.port.ez),b=landXY(dest,dest.port.ex,dest.port.ez);
+ var dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+ var ctrl={x:(a.x+b.x)/2-dz/len*36,z:(a.z+b.z)/2+dx/len*36};
+ travel={type:"sail",phase:"board",t:0,from:fromId,to:destId,a:a,b:b,ctrl:ctrl,
+  dur:Math.max(6,Math.min(11,len/46)),startPos:playerPos.clone(),wake:0};
+ G.mode="sail";
+ if(portBoats[fromId])portBoats[fromId].visible=false;
+ if(portBoats[destId])portBoats[destId].visible=false;
+ travelBoat.visible=true;
+ travelBoat.position.set(a.x,.32,a.z);
+ travelBoat.rotation.y=Math.atan2(dx,dz);
+ var banner=$("travelBanner");
+ banner.textContent="⛵ 乘船前往 "+dest.name+" · "+dest.town.name;
+ banner.classList.add("show");
+ sfx("horn");setTimeout(function(){sfx("splash");},500);
+ $("prompt").classList.remove("show");
+}
+function flyTo(destId){
+ if(G.mode!=="explore"||travel||!G.flyUnlocked)return;
+ var dest=landById(destId);
+ var tp=landXY(dest,dest.town.dx,dest.town.dz);
+ travel={type:"fly",phase:"fly",t:0,from:currentLandId(),to:destId,
+  a:{x:playerPos.x,z:playerPos.z},b:{x:tp.x+6,z:tp.z+8},dur:3.6,startPos:playerPos.clone()};
+ G.mode="sail";
+ var banner=$("travelBanner");
+ banner.textContent="✈️ 乘伙伴飞往 "+dest.name+" · "+dest.town.name;
+ banner.classList.add("show");
+ sfx("level");
+ $("mapModal").classList.remove("show");
+}
+function finishTravel(){
+ var dest=landById(travel.to);
+ G.visited[dest.id]=true;G.unlocked[dest.id]=true;
+ if(portBoats[travel.from])portBoats[travel.from].visible=true;
+ if(portBoats[dest.id])portBoats[dest.id].visible=true;
+ travelBoat.visible=false;
+ travel=null;G.mode="explore";
+ $("travelBanner").classList.remove("show");
+ currentZone="";checkZone();updateHUD();checkAchievements();saveGame();
+ sfx("horn");
+ toast("⚓ 抵达 "+dest.name+"！","欢迎来到"+dest.town.name+"。治疗泉、商店都在镇上；"+(dest.guardian?"道馆在"+dest.wildName+"方向，守护者是"+dest.guardian.name+"。":""),5600);
+}
+function updateTravel(dt,t){
+ if(!travel)return;
+ travel.t+=dt;
+ if(travel.type==="fly"){
+  var k=Math.min(1,travel.t/travel.dur);
+  var ease=k*k*(3-2*k);
+  playerPos.x=travel.a.x+(travel.b.x-travel.a.x)*ease;
+  playerPos.z=travel.a.z+(travel.b.z-travel.a.z)*ease;
+  var groundA=travel.startPos.y,groundB=terrainH(travel.b.x,travel.b.z);
+  playerPos.y=groundA+(groundB-groundA)*ease+Math.sin(k*Math.PI)*30;
+  playerHeading=Math.atan2(travel.b.x-travel.a.x,travel.b.z-travel.a.z);
+  if(Math.random()<dt*8)burst(playerPos.clone().add(new THREE.Vector3(0,-.5,0)),0xffffff,5,1.6,.4);
+  if(k>=1){playerPos.y=terrainH(playerPos.x,playerPos.z);finishTravel();}
+  return;
+ }
+ if(travel.phase==="board"){
+  var bk=Math.min(1,travel.t/.95);
+  var deck=new THREE.Vector3(travel.a.x,1.95,travel.a.z);
+  playerPos.lerpVectors(travel.startPos,deck,bk);
+  playerPos.y+=Math.sin(bk*Math.PI)*1.1;
+  playerHeading=Math.atan2(travel.b.x-travel.a.x,travel.b.z-travel.a.z);
+  if(bk>=1){travel.phase="sail";travel.t=0;}
+  return;
+ }
+ if(travel.phase==="sail"){
+  var sk=Math.min(1,travel.t/travel.dur);
+  var ease2=sk<.12?sk*sk/.12:(sk>.88?1-(1-sk)*(1-sk)/.12:sk);
+  var pt=bezPoint(travel.a,travel.ctrl,travel.b,ease2);
+  var ahead=bezPoint(travel.a,travel.ctrl,travel.b,Math.min(1,ease2+.012));
+  var heading=Math.atan2(ahead.x-pt.x,ahead.z-pt.z);
+  travelBoat.position.set(pt.x,.32+Math.sin(t*2.1)*.13,pt.z);
+  travelBoat.rotation.y=heading;
+  travelBoat.rotation.z=Math.sin(t*1.7)*.035;
+  playerPos.set(pt.x,1.95+Math.sin(t*2.1)*.13,pt.z);
+  playerHeading=heading;
+  travel.wake-=dt;
+  if(travel.wake<=0){
+   travel.wake=.16;
+   burst(new THREE.Vector3(pt.x-Math.sin(heading)*3.4,.7,pt.z-Math.cos(heading)*3.4),0xffffff,7,1.9,.42);
+   if(Math.random()<.4)sfx("splash");
+  }
+  if(sk>=1){travel.phase="disembark";travel.t=0;travel.startPos=playerPos.clone();sfx("horn");}
+  return;
+ }
+ if(travel.phase==="disembark"){
+  var dk=Math.min(1,travel.t/.95);
+  var pierY=1.99;
+  playerPos.x=travel.startPos.x+(travel.b.x-travel.startPos.x)*dk;
+  playerPos.z=travel.startPos.z+(travel.b.z-travel.startPos.z)*dk;
+  playerPos.y=travel.startPos.y+(pierY-travel.startPos.y)*dk+Math.sin(dk*Math.PI)*1.1;
+  if(dk>=1){playerPos.y=pierY;finishTravel();}
+ }
+}
+/* 存档：保存在本机浏览器，刷新可继续；新游戏可清除 */
+var SAVE_KEY="youway-starlight-world-v2",saveLoaded=false,saveSummary="";
+function saveGame(){
+ if(!G.started)return;
+ try{
+  var data={v:2,balls:G.balls,coins:G.coins,potions:G.potions,
+   party:G.party.map(function(m){return{id:m.sp.id,lv:m.lv,xp:m.xp,hp:m.hp,evolved:m.evolved,shiny:m.shiny};}),
+   partnerIdx:G.partnerIdx,caught:G.caught,seen:G.seen,badges:G.badges,ach:G.ach,
+   shinyCaught:G.shinyCaught,defeated:G.defeated,questStage:G.questStage,talkedProf:G.talkedProf,
+   champion:G.champion,unlocked:G.unlocked,visited:G.visited,flyUnlocked:G.flyUnlocked,chests:G.chests,
+   sound:G.sound,night:G.night,
+   player:{x:playerPos.x,z:playerPos.z,heading:playerHeading}};
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+ }catch(e){}
+}
+function loadSave(){
+ try{
+  var raw=localStorage.getItem(SAVE_KEY);
+  if(!raw)return false;
+  var d=JSON.parse(raw);
+  if(!d||!d.party||!d.party.length)return false;
+  G.balls=d.balls;G.coins=d.coins;G.potions=d.potions;
+  G.party=d.party.map(function(m){
+   var mon=makeMon(speciesById(m.id),m.lv);
+   mon.xp=m.xp||0;mon.evolved=!!m.evolved;mon.shiny=!!m.shiny;
+   if(mon.evolved){mon.maxHp=Math.round(mon.maxHp*1.25);mon.atk*=1.28;mon.def*=1.22;}
+   mon.hp=Math.max(1,Math.min(mon.maxHp,m.hp||mon.maxHp));
+   return mon;
+  });
+  G.partnerIdx=Math.min(d.partnerIdx||0,G.party.length-1);
+  G.caught=d.caught||{};G.seen=d.seen||{};G.badges=d.badges||{};G.ach=d.ach||{};
+  G.shinyCaught=d.shinyCaught||0;G.defeated=d.defeated||0;
+  G.questStage=d.questStage||0;G.talkedProf=!!d.talkedProf;G.champion=!!d.champion;
+  G.unlocked=d.unlocked||{star:true};G.visited=d.visited||{star:true};
+  G.flyUnlocked=!!d.flyUnlocked;G.chests=d.chests||{};
+  G.sound=d.sound!==false;G.night=!!d.night;
+  if(d.player){playerPos.set(d.player.x,terrainH(d.player.x,d.player.z),d.player.z);playerHeading=d.player.heading||Math.PI;}
+  CHESTS.forEach(function(ch){
+   ch.opened=!!G.chests[ch.id];
+   if(ch.opened){ch.group.userData.lid.rotation.x=-1.9;ch.group.userData.lid.position.y=1.42;ch.group.userData.glow.visible=false;}
+  });
+  if(G.talkedProf&&typeof profBubble!=="undefined")profBubble.visible=false;
+  if(G.champion)wilds.forEach(function(w){if(w.legend){w.alive=false;w.group.visible=false;}});
+  if(G.badges.continent)applyLegendBoost();
+  checkUnlocks(false);
+  saveLoaded=true;
+  var land=landById(currentLandId()||"star");
+  saveSummary="存档："+land.name+" · 伙伴 "+partner().sp.name+" Lv."+partner().lv+" · 图鉴 "+caughtCount()+"/"+SPECIES.length+" · 徽章 "+Object.keys(G.badges).length+"/8";
+  return true;
+ }catch(e){return false;}
+}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
 </script>
 <script>
 /* ================= 对战 ================= */
@@ -1412,21 +2545,20 @@ function winBattle(captured){
  if(wild.legend&&!G.champion){
   G.champion=true;
   setTimeout(function(){
-   toast("🏆 星辉群岛冠军诞生！","你"+(captured?"收服":"击败")+"了传说中的星尘龙！大木博士一定会为你骄傲。整座岛屿都在为你欢呼！",6500);
+   toast("🏆 星辉群岛冠军诞生！","你"+(captured?"收服":"击败")+"了传说中的星尘龙！五座岛屿与大陆都在为你欢呼，大木博士一定会为你骄傲！",6500);
    sfx("catch");setTimeout(function(){sfx("level");},500);
    for(var i=0;i<5;i++)(function(k){setTimeout(function(){
     burst(playerPos.clone().add(new THREE.Vector3((Math.random()-.5)*14,9+Math.random()*5,(Math.random()-.5)*14)),
      [0xffd23f,0xff6b9d,0x4cc9f0,0x7bed9f,0xc084fc][k],56,6,.5);},k*320);})(i);
   },700);
  }else if(wild.trainer){
-  var badgeNames={forest:"🌲 翡翠徽章",volcano:"🌋 熔火徽章",ruins:"🔮 晶辉徽章"};
   var firstBadge=!G.badges[wild.badge];
   G.badges[wild.badge]=true;
-  toast(firstBadge?("🏵️ 获得"+badgeNames[wild.badge]+"！"):"⚔️ 道馆再战胜利！",
-   "击败了"+wild.guardianName+"！徽章 "+Object.keys(G.badges).length+" / 3。经验 +"+xp+"，星币 +"+coins+(leveled?"，"+me.sp.name+" 升级到 Lv."+me.lv+"！":"。"),5200);
+  toast(firstBadge?("🏵️ 获得"+BADGE_NAMES[wild.badge]+"！"):"⚔️ 道馆再战胜利！",
+   "击败了"+wild.guardianName+"！徽章 "+Object.keys(G.badges).length+" / 8。经验 +"+xp+"，星币 +"+coins+(leveled?"，"+me.sp.name+" 升级到 Lv."+me.lv+"！":"。"),5200);
   sfx("level");
  }else if(captured){
-  toast("🎉 收服了 "+(wild.shiny?"✨闪光":"")+en.sp.name+"！",(wasNew?"图鉴新增一种！已收服 "+caughtCount()+" / 8 种。":"")+"它加入了你的队伍，按 B 打开图鉴可以换它出战。经验 +"+xp+"，星币 +"+coins+"。");
+  toast("🎉 收服了 "+(wild.shiny?"✨闪光":"")+en.sp.name+"！",(wasNew?"图鉴新增一种！已收服 "+caughtCount()+" / "+SPECIES.length+" 种。":"")+"它加入了你的队伍，按 B 打开图鉴可以换它出战。经验 +"+xp+"，星币 +"+coins+"。");
  }else{
   toast("⚔️ 胜利！","击败了野生的 "+en.sp.name+"。经验 +"+xp+"，星币 +"+coins+(leveled?"，"+me.sp.name+" 升级到 Lv."+me.lv+"！":"。"));
  }
@@ -1437,8 +2569,8 @@ function winBattle(captured){
  }else{
   removeWild(wild,true);
  }
- checkAchievements();
- setTimeout(function(){endBattleUI();checkEvolution(partner());},captured?650:1050);
+ checkAchievements();checkUnlocks(true);saveGame();
+ setTimeout(function(){endBattleUI();checkEvolution(partner());saveGame();},captured?650:1050);
 }
 function loseBattle(){
  if(!battle)return;
@@ -1453,14 +2585,17 @@ function loseBattle(){
   toast("🔄 换人！",partner().sp.name+" 接替出战，继续加油！");
   return;
  }
- battleLog(me.sp.name+" 倒下了……眼前一黑，你被送回了星辉镇。");
+ battleLog(me.sp.name+" 倒下了……眼前一黑，你被送回了最近的城镇。");
  sfx("fail");
  setTimeout(function(){
   endBattleUI();
-  playerPos.set(0,terrainH(0,48),48);playerHeading=Math.PI;camYaw=0;
+  var heal=HEALS[0],bestD=1e18;
+  HEALS.forEach(function(hh){var d=Math.hypot(playerPos.x-hh.x,playerPos.z-hh.z);if(d<bestD){bestD=d;heal=hh;}});
+  playerPos.set(heal.x+3.5,terrainH(heal.x+3.5,heal.z+3.5),heal.z+3.5);
+  playerHeading=Math.PI;camYaw=0;currentZone="";
   G.party.forEach(function(m){m.hp=Math.ceil(m.maxHp*.5);});
-  refreshPartnerMesh();updateHUD();
-  toast("💫 在星辉镇醒来","博士帮你恢复了队伍一半体力。去喷泉完全治疗，练强一点再挑战吧！");
+  refreshPartnerMesh();updateHUD();saveGame();
+  toast("💫 在"+landById(heal.land).town.name+"醒来","好心人把你送到了"+heal.name+"旁，队伍恢复了一半体力。去治疗泉完全治疗，练强一点再挑战吧！");
  },1400);
 }
 $("btnFlee").addEventListener("click",function(){
@@ -1548,76 +2683,158 @@ $("btnCapture").addEventListener("click",function(){
 </script>
 <script>
 /* ================= 地图 ================= */
-function questTarget(){
- if(G.questStage===0)return{x:3.4,z:40.5,label:"大木博士"};
- var c=caughtCount();
- if(c<3)return{x:-20,z:8,label:"森林/草原精灵"};
- if(c<6)return{x:40,z:-38,label:"火山/雪峰精灵"};
- if(!G.champion)return{x:0,z:-52,label:"星尘龙"};
- return{x:0,z:44,label:"星辉镇"};
-}
+function questTarget(){return questInfo().target;}
 function drawMap(cv,big){
- var ctx=cv.getContext("2d"),S=cv.width,cx=S/2,cy=S/2,scale=S/2/92;
+ if(big){drawWorldMap(cv);return;}
+ var cur=currentLandId();
+ if(!cur){drawWorldMap(cv,true);return;}
+ drawLocalMap(cv,landById(cur));
+}
+function mapStar(ctx,x,y,r){
+ var pulse=1+Math.sin(performance.now()*.006)*.16;
+ ctx.save();ctx.translate(x,y);ctx.scale(pulse,pulse);ctx.beginPath();
+ for(var i=0;i<10;i++){var ang=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;
+  var sx=Math.cos(ang)*rr,sy=Math.sin(ang)*rr;if(i===0)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);}
+ ctx.closePath();ctx.fillStyle="#ffd23f";ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#b45f06";ctx.stroke();ctx.restore();
+}
+function drawWorldMap(cv,mini){
+ var ctx=cv.getContext("2d"),S=cv.width;
+ ctx.clearRect(0,0,S,S);
+ var sea=ctx.createRadialGradient(S/2,S/2,S*.08,S/2,S/2,S*.62);
+ sea.addColorStop(0,"#1b9bd8");sea.addColorStop(1,"#0b3d63");
+ ctx.fillStyle=sea;ctx.fillRect(0,0,S,S);
+ /* 世界范围 x[-480,480] z[-660,310] */
+ var scale=Math.min(S/990,S/1010);
+ function P(x,z){return[S/2+x*scale,S/2+(z+175)*scale];}
+ /* 航线 */
+ ctx.strokeStyle="rgba(155,231,255,.85)";ctx.lineWidth=mini?2:3.5;ctx.setLineDash([9,8]);ctx.lineCap="round";
+ ROUTES.forEach(function(r){
+  var A=landById(r[0]),B=landById(r[1]);
+  var a=landXY(A,A.port.ex,A.port.ez),b=landXY(B,B.port.ex,B.port.ez);
+  var pa=P(a.x,a.z),pb=P(b.x,b.z);
+  var dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+  var ctrl=P((a.x+b.x)/2-dz/len*36,(a.z+b.z)/2+dx/len*36);
+  ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.quadraticCurveTo(ctrl[0],ctrl[1],pb[0],pb[1]);ctx.stroke();
+ });
+ ctx.setLineDash([]);
+ var cur=currentLandId();
+ LANDS.forEach(function(L,li){
+  var c=P(L.cx,L.cz),unlocked=!!G.unlocked[L.id];
+  function coastPath(rScale){
+   ctx.beginPath();
+   for(var a=0;a<=56;a++){
+    var th=a/56*Math.PI*2;
+    var wob=1+Math.sin(th*5+li*1.7)*.045+Math.cos(th*3+li)*.035;
+    var px=c[0]+Math.cos(th)*L.rx*scale*rScale*wob;
+    var py=c[1]+Math.sin(th)*L.rz*scale*rScale*wob;
+    if(a===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+   }
+   ctx.closePath();
+  }
+  coastPath(1.04);ctx.fillStyle="rgba(242,212,146,.9)";ctx.fill();
+  coastPath(1);ctx.fillStyle=L.color;ctx.fill();
+  if(!unlocked){coastPath(1);ctx.fillStyle="rgba(38,52,72,.52)";ctx.fill();}
+  coastPath(.62);ctx.fillStyle="rgba(255,255,255,.16)";ctx.fill();
+  coastPath(1);
+  ctx.lineWidth=L.id===cur?(mini?4:7):(mini?2:4);
+  ctx.strokeStyle=L.id===cur?"#ffd23f":"rgba(255,255,255,.9)";ctx.stroke();
+  /* 城镇与码头 */
+  var tp=P(L.cx+L.town.dx,L.cz+L.town.dz),pp=P(L.cx+L.port.dx,L.cz+L.port.dz);
+  ctx.beginPath();ctx.arc(tp[0],tp[1],mini?4:7,0,6.29);ctx.fillStyle="#fff";ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle="#c2410c";ctx.stroke();
+  ctx.font=(mini?13:24)+"px sans-serif";ctx.textAlign="center";
+  ctx.fillText("⚓",pp[0],pp[1]+(mini?5:8));
+  if(L.guardian){
+   var gp=P(L.cx+L.guardian.dx,L.cz+L.guardian.dz);
+   ctx.beginPath();ctx.arc(gp[0],gp[1],mini?4:7,0,6.29);
+   ctx.fillStyle=G.badges[L.guardian.badge]?"#ffd23f":"#ffb703";ctx.fill();
+   ctx.strokeStyle="#7a4400";ctx.stroke();
+  }
+  if(!mini){
+   ctx.font="900 "+(S*.036)+"px 'PingFang SC','Microsoft YaHei',sans-serif";ctx.textAlign="center";
+   ctx.lineWidth=6;ctx.strokeStyle="rgba(6,40,66,.88)";
+   var label=(unlocked?"":"🔒 ")+L.name;
+   ctx.strokeText(label,c[0],c[1]-4);ctx.fillStyle="#fff";ctx.fillText(label,c[0],c[1]-4);
+   ctx.font="700 "+(S*.025)+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+   ctx.lineWidth=5;ctx.strokeText(unlocked?L.town.name:"未解锁",c[0],c[1]+S*.028);
+   ctx.fillStyle=unlocked?"#ffe9a8":"#cbd5e1";ctx.fillText(unlocked?L.town.name:"未解锁",c[0],c[1]+S*.028);
+  }
+ });
+ var qt=questTarget(),qp=P(qt.x,qt.z);
+ mapStar(ctx,qp[0],qp[1],mini?11:21);
+ if(!mini){
+  ctx.font="800 "+(S*.024)+"px 'PingFang SC','Microsoft YaHei',sans-serif";ctx.textAlign="center";
+  ctx.lineWidth=5;ctx.strokeStyle="rgba(6,40,66,.9)";
+  ctx.strokeText("★ "+qt.label,qp[0],qp[1]-42);
+  ctx.fillStyle="#ffd23f";ctx.fillText("★ "+qt.label,qp[0],qp[1]-42);
+ }
+ var pp2=P(playerPos.x,playerPos.z);
+ ctx.beginPath();ctx.arc(pp2[0],pp2[1],mini?7:11,0,6.29);
+ ctx.fillStyle="#ffd23f";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#7a4400";ctx.stroke();
+ ctx.beginPath();ctx.arc(pp2[0],pp2[1],mini?3:4.5,0,6.29);ctx.fillStyle="#fff";ctx.fill();
+}
+function drawLocalMap(cv,L){
+ var ctx=cv.getContext("2d"),S=cv.width,cx=S/2,cy=S/2;
+ var scale=S/2/(Math.max(L.rx,L.rz)*1.14);
  ctx.clearRect(0,0,S,S);
  var sea=ctx.createRadialGradient(cx,cy,S*.1,cx,cy,S*.55);
  sea.addColorStop(0,"#1b9bd8");sea.addColorStop(1,"#0b4d75");
  ctx.fillStyle=sea;ctx.fillRect(0,0,S,S);
- function P(x,z){return[cx+x*scale,cy+z*scale];}
- /* 岛屿 */
- ctx.beginPath();
- for(var a=0;a<=64;a++){var th=a/64*Math.PI*2,r=76+Math.sin(th*5)*3.5+Math.cos(th*3)*2.5;
-  var p=P(Math.cos(th)*r,Math.sin(th)*r);if(a===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);}
- ctx.closePath();
- var land=ctx.createRadialGradient(cx,cy,10,cx,cy,S*.45);
- land.addColorStop(0,"#7ed957");land.addColorStop(.75,"#57b84e");land.addColorStop(1,"#f2d492");
- ctx.fillStyle=land;ctx.fill();ctx.lineWidth=big?6:3;ctx.strokeStyle="rgba(255,255,255,.85)";ctx.stroke();
+ function P(x,z){return[cx+(x-L.cx)*scale,cy+(z-L.cz)*scale];}
+ ctx.beginPath();ctx.ellipse(cx,cy,L.rx*scale,L.rz*scale,0,0,6.29);
+ var landGrad=ctx.createRadialGradient(cx,cy,10,cx,cy,S*.45);
+ landGrad.addColorStop(0,L.color);landGrad.addColorStop(.82,L.color);landGrad.addColorStop(1,"#f2d492");
+ ctx.fillStyle=landGrad;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="rgba(255,255,255,.85)";ctx.stroke();
  ctx.save();ctx.clip();
- var blobs=[[-38,10,26,"rgba(31,122,62,.75)"],[40,30,19,"rgba(53,182,232,.9)"],[46,-44,21,"rgba(90,50,42,.85)"],
-  [-44,-44,22,"rgba(255,255,255,.92)"],[0,-52,17,"rgba(168,85,247,.5)"],[0,44,16,"rgba(255,214,140,.8)"]];
- blobs.forEach(function(b){var p=P(b[0],b[1]);ctx.beginPath();ctx.arc(p[0],p[1],b[2]*scale,0,6.29);ctx.fillStyle=b[3];ctx.fill();});
- /* 道路 */
- ctx.strokeStyle="rgba(232,207,158,.95)";ctx.lineWidth=big?9:4;ctx.lineCap="round";
- PATHS.forEach(function(pth){var p1=P(pth[0],pth[1]),p2=P(pth[2],pth[3]);
+ if(L.id==="star"){
+  var blobs=[[-38,10,26,"rgba(31,122,62,.75)"],[40,30,19,"rgba(53,182,232,.9)"],[46,-44,21,"rgba(90,50,42,.85)"],
+   [-44,-44,22,"rgba(255,255,255,.92)"],[0,-52,17,"rgba(168,85,247,.5)"],[0,44,16,"rgba(255,214,140,.8)"]];
+  blobs.forEach(function(b){var p=P(b[0],b[1]);ctx.beginPath();ctx.arc(p[0],p[1],b[2]*scale,0,6.29);ctx.fillStyle=b[3];ctx.fill();});
+ }
+ ctx.strokeStyle="rgba(255,240,200,.92)";ctx.lineWidth=4;ctx.lineCap="round";
+ var segs=L.id==="star"?PATHS:landPaths(L);
+ segs.forEach(function(sg){var p1=P(sg[0],sg[1]),p2=P(sg[2],sg[3]);
   ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();});
  ctx.restore();
- if(big){
-  ctx.font="900 "+(S*.032)+"px 'PingFang SC','Microsoft YaHei',sans-serif";ctx.textAlign="center";
-  var labels=[["霜雪之巅",-44,-44],["熔火火山",46,-44],["晶辉遗迹",0,-56],["翡翠森林",-38,10],["镜湖",40,30],["星辉草原",0,2],["星辉镇",0,47]];
-  labels.forEach(function(L){var p=P(L[1],L[2]);
-   ctx.lineWidth=6;ctx.strokeStyle="rgba(6,40,66,.85)";ctx.strokeText(L[0],p[0],p[1]);
-   ctx.fillStyle="#fff";ctx.fillText(L[0],p[0],p[1]);});
- }
- /* 精灵点 */
- wilds.forEach(function(w){if(!w.alive)return;var p=P(w.group.position.x,w.group.position.z);
-  ctx.beginPath();ctx.arc(p[0],p[1],big?9:4.5,0,6.29);
+ wilds.forEach(function(w){if(!w.alive)return;
+  if(Math.abs(w.group.position.x-L.cx)>L.rx*1.2||Math.abs(w.group.position.z-L.cz)>L.rz*1.2)return;
+  var p=P(w.group.position.x,w.group.position.z);
+  ctx.beginPath();ctx.arc(p[0],p[1],4.5,0,6.29);
   ctx.fillStyle=w.legend?"#c084fc":(w.trainer?"#ffb703":"#ff4757");ctx.fill();
   ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();});
- /* 治疗点 */
- var hp=P(0,44);ctx.fillStyle="#fff";ctx.strokeStyle="#ff4757";ctx.lineWidth=big?4:2;
- var hs=big?13:7;ctx.beginPath();ctx.arc(hp[0],hp[1],hs,0,6.29);ctx.fill();ctx.stroke();
- ctx.fillStyle="#ff4757";ctx.fillRect(hp[0]-hs*.55,hp[1]-hs*.18,hs*1.1,hs*.36);ctx.fillRect(hp[0]-hs*.18,hp[1]-hs*.55,hs*.36,hs*1.1);
- /* 任务目标星标 */
- var qt=questTarget(),qp=P(qt.x,qt.z),pulse=1+Math.sin(performance.now()*.006)*.18;
- ctx.save();ctx.translate(qp[0],qp[1]);ctx.scale(pulse,pulse);
- ctx.beginPath();
- for(var i=0;i<10;i++){var ang=-Math.PI/2+i*Math.PI/5,rr=i%2?(big?9:5):(big?20:11);
-  var sx=Math.cos(ang)*rr,sy=Math.sin(ang)*rr;if(i===0)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);}
- ctx.closePath();ctx.fillStyle="#ffd23f";ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#b45f06";ctx.stroke();ctx.restore();
- if(big){ctx.font="800 "+(S*.026)+"px 'PingFang SC','Microsoft YaHei',sans-serif";ctx.textAlign="center";
-  ctx.lineWidth=5;ctx.strokeStyle="rgba(6,40,66,.9)";ctx.strokeText("★ "+qt.label,qp[0],qp[1]-(big?30:16));
-  ctx.fillStyle="#ffd23f";ctx.fillText("★ "+qt.label,qp[0],qp[1]-(big?30:16));}
- /* 玩家箭头 */
+ HEALS.forEach(function(heal){if(heal.land!==L.id)return;
+  var hp=P(heal.x,heal.z);
+  ctx.fillStyle="#fff";ctx.strokeStyle="#ff4757";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(hp[0],hp[1],7,0,6.29);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#ff4757";ctx.fillRect(hp[0]-4,hp[1]-1.4,8,2.8);ctx.fillRect(hp[0]-1.4,hp[1]-4,2.8,8);});
+ var portP=P(L.cx+L.port.dx,L.cz+L.port.dz);
+ ctx.font="15px sans-serif";ctx.textAlign="center";ctx.fillText("⚓",portP[0],portP[1]+5);
+ var qt=questTarget();
+ if(qt.land===L.id){var qp=P(qt.x,qt.z);mapStar(ctx,qp[0],qp[1],11);}
  var pp=P(playerPos.x,playerPos.z);
- ctx.save();ctx.translate(pp[0],pp[1]);ctx.rotate(Math.atan2(Math.sin(playerHeading),-Math.cos(playerHeading))+Math.PI);
- /* playerHeading: rotation.y，模型朝向向量=(sin,cos) 于 xz；地图 x右 z下 */
- ctx.restore();
  ctx.save();ctx.translate(pp[0],pp[1]);
  var fx=Math.sin(playerHeading),fz=Math.cos(playerHeading);
  ctx.rotate(Math.atan2(fz,fx)+Math.PI/2);
- ctx.beginPath();ctx.moveTo(0,big?-18:-10);ctx.lineTo(big?11:6,big?13:7);ctx.lineTo(0,big?6:3.5);ctx.lineTo(big?-11: -6,big?13:7);ctx.closePath();
+ ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(7,8);ctx.lineTo(0,4);ctx.lineTo(-7,8);ctx.closePath();
  ctx.fillStyle="#ffd23f";ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#7a4400";ctx.stroke();ctx.restore();
 }
-function openMap(){if(!G.started)return;sfx("click");drawMap($("bigMap"),true);$("mapModal").classList.add("show");}
+function openMap(){
+ if(!G.started)return;sfx("click");
+ drawMap($("bigMap"),true);
+ var cur=landById(currentLandId()||"star");
+ $("mapSub").textContent="当前在 "+cur.name+" · "+cur.town.name+"。金色星标是任务目标；到码头找船夫乘船去下一座岛。"+(G.flyUnlocked?"飞行已解锁，点下方按钮乘伙伴飞往已到访的陆地。":"集齐 8 枚徽章后解锁飞行。");
+ var row=$("flyRow");row.innerHTML="";
+ if(G.flyUnlocked){
+  LANDS.forEach(function(L){
+   if(!G.visited[L.id]||L.id===cur.id)return;
+   var b=document.createElement("button");b.className="miniBtn";
+   b.textContent="✈️ 飞往"+L.name;
+   b.addEventListener("click",function(){flyTo(L.id);});
+   row.appendChild(b);
+  });
+ }
+ $("mapModal").classList.add("show");
+}
 $("btnMap").addEventListener("click",openMap);
 $("minimapWrap").addEventListener("click",openMap);
 document.querySelectorAll("[data-close]").forEach(function(b){
@@ -1631,7 +2848,7 @@ document.querySelectorAll(".modal").forEach(function(m){
 function openDex(){
  if(!G.started)return;sfx("click");
  var grid=$("dexGrid");grid.innerHTML="";
- $("dexSub").textContent="已收服 "+caughtCount()+" / 8 种 · 已遇见 "+Object.keys(G.seen||{}).length+" / 8 种。收服后可以把任意精灵设为出战伙伴；Lv.12 时精灵会进化！";
+ $("dexSub").textContent="已收服 "+caughtCount()+" / "+SPECIES.length+" 种 · 已遇见 "+Object.keys(G.seen||{}).length+" / "+SPECIES.length+" 种，分布在五座岛屿与大陆。收服后可设为出战伙伴；Lv.12 时进化！";
  SPECIES.forEach(function(sp){
   var owned=G.party.filter(function(m){return m.sp.id===sp.id;});
   var seen=(G.seen||{})[sp.id]||owned.length;
@@ -1640,7 +2857,7 @@ function openDex(){
   var best=owned.sort(function(a,b){return b.lv-a.lv;})[0];
   card.innerHTML='<div class="dexOrb" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),'+(seen?col:"#5a6b7a")+'">'+(seen?sp.name[0]:"?")+"</div>"+
    '<div class="dname">'+(seen?sp.name:"？？？")+(sp.legend?' <span style="color:#e9d5ff">传说</span>':"")+"</div>"+
-   '<div class="dmeta">'+(seen?(sp.type+"属性 · 栖息地："+sp.habitat+"<br>"+sp.desc):"尚未遇见，去岛上探索吧！")+
+   '<div class="dmeta">'+(seen?(sp.type+"属性 · 栖息地："+sp.habitat+"<br>"+sp.desc):"尚未遇见，去群岛各地探索吧！")+
    (best?"<br><b style='color:#ffd23f'>已收服 ×"+owned.length+" · 最高 Lv."+best.lv+(best.evolved?" · 已进化为"+evoName(sp):"")+"</b>":(seen?"<br>已遇见，尚未收服":""))+"</div>";
   if(best){
    var idx=G.party.indexOf(best);
@@ -1665,7 +2882,7 @@ var dayT=0,dayTarget=0;
 $("btnDay").addEventListener("click",function(){
  G.night=!G.night;dayTarget=G.night?1:0;
  $("btnDay").textContent=G.night?"☀️":"🌙";sfx("click");
- toast(G.night?"🌙 夜幕降临":"☀️ 阳光洒满岛屿",G.night?"萤火虫出来了，幻月猫在遗迹里格外活跃。路灯已经亮起。":"新的一天开始了，精灵们都精神抖擞！",2600);
+ toast(G.night?"🌙 夜幕降临":"☀️ 阳光洒满群岛",G.night?"萤火虫出来了，雾隐岛的魂灯与霜原岛的极光格外明亮。路灯已经亮起。":"新的一天开始了，各岛的精灵们都精神抖擞！",2600);
 });
 var _c1=new THREE.Color(),_c2=new THREE.Color();
 function lerpColor(target,day,night,t){_c1.setHex(day);_c2.setHex(night);target.copy(_c1).lerp(_c2,t);}
@@ -1692,11 +2909,14 @@ rainGeo.setAttribute("position",new THREE.Float32BufferAttribute(rainPos,3));
 var rainMat=new THREE.PointsMaterial({size:.34,map:spriteTex,transparent:true,opacity:0,depthWrite:false,color:0xbfe3ff});
 var rain=new THREE.Points(rainGeo,rainMat);scene.add(rain);
 function cycleWeather(){
- var opts=["sunny","rain","sunny","snow"];
- weather=opts[Math.floor(Math.random()*opts.length)];
- if(weather==="rain")toast("🌧️ 细雨飘落","水属性招式威力提升，火属性招式减弱。镜湖的沧澜龟很开心！",3000);
- else if(weather==="snow")toast("❄️ 雪花纷飞","冰属性招式威力提升。霜羽鸟在雪中起舞！",3000);
- else toast("☀️ 雨过天晴","阳光重新洒满星辉群岛。",2400);
+ var lid=currentLandId();
+ if(lid==="snow")weather=Math.random()<.72?"snow":"sunny";
+ else if(lid==="coral")weather=Math.random()<.5?"rain":"sunny";
+ else if(lid==="desert")weather="sunny";
+ else{var opts=["sunny","rain","sunny","snow"];weather=opts[Math.floor(Math.random()*opts.length)];}
+ if(weather==="rain")toast("🌧️ 细雨飘落","水属性招式威力提升，火属性招式减弱。",3000);
+ else if(weather==="snow")toast("❄️ 雪花纷飞","冰属性招式威力提升。霜羽鸟与极光狐在雪中起舞！",3000);
+ else toast("☀️ 雨过天晴","阳光重新洒满群岛。",2400);
 }
 
 /* ================= 音乐（原创合成循环） ================= */
@@ -1725,9 +2945,12 @@ var ACHIEVEMENTS=[
  ["firstCatch","初次收服","收服第一只野生精灵",function(){return G.party.length>=2;}],
  ["collector3","小小收藏家","收服 3 种精灵",function(){return caughtCount()>=3;}],
  ["collector6","环岛巡礼者","收服 6 种精灵",function(){return caughtCount()>=6;}],
- ["collector8","图鉴大师","收服全部 8 种精灵",function(){return caughtCount()>=8;}],
+ ["collector12","群岛收藏家","收服 12 种精灵",function(){return caughtCount()>=12;}],
+ ["collectorAll","图鉴大师","收服全部 "+SPECIES.length+" 种精灵",function(){return caughtCount()>=SPECIES.length;}],
  ["badge1","初获徽章","击败一位道馆守护者",function(){return Object.keys(G.badges).length>=1;}],
- ["badge3","三冠王","集齐 3 枚道馆徽章",function(){return Object.keys(G.badges).length>=3;}],
+ ["badge8","八冠王","集齐 8 枚道馆徽章",function(){return Object.keys(G.badges).length>=8;}],
+ ["sailor","乘风破浪","乘船到访 3 块陆地",function(){return Object.keys(G.visited).length>=3;}],
+ ["world","世界旅行家","到访全部 5 岛与大陆",function(){return Object.keys(G.visited).length>=6;}],
  ["evolve","进化之光","让一只精灵进化",function(){return G.party.some(function(m){return m.evolved;});}],
  ["shiny","闪光猎手","收服一只闪光精灵",function(){return G.shinyCaught>=1;}],
  ["champion","星辉冠军","收服或击败星尘龙",function(){return G.champion;}],
@@ -1739,7 +2962,7 @@ function checkAchievements(){
    setTimeout(function(){toast("🏅 成就解锁："+a[1],a[2]+"。在背包菜单里可以查看全部成就。",3600);sfx("level");},600);}
  });
 }
-function evoName(sp){return {lei:"雷霆兽",yan:"焰皇狐",cang:"沧海玄龟",sen:"森罗圣鹿",shuang:"霜天凤鸟",yanjia:"岩岳巨兽",huan:"幻月灵猫",xing:"星穹神龙"}[sp.id]||sp.name;}
+function evoName(sp){return {lei:"雷霆兽",yan:"焰皇狐",cang:"沧海玄龟",sen:"森罗圣鹿",shuang:"霜天凤鸟",yanjia:"岩岳巨兽",huan:"幻月灵猫",xing:"星穹神龙",shanhu:"珊瑚巨蟹王",haixing:"星海圣灵",shahuang:"沙漠帝皇蝎",lieyang:"烈阳驼王",xuerong:"雪绒圣羊",jiguang:"极光九尾狐",youying:"幽影夜魔蝠",mudeng:"万魂灯灵",chilun:"万机齿轮王",dianci:"超导磁浮灵",yunshan:"云杉巨熊"}[sp.id]||sp.name;}
 function checkEvolution(mon){
  if(mon.lv>=12&&!mon.evolved){
   mon.evolved=true;
@@ -1751,7 +2974,7 @@ function checkEvolution(mon){
   floatText(partnerMesh.position.clone().add(new THREE.Vector3(0,3.8,0)),"进化!","#ffffff");
   toast("🌟 进化之光！",mon.sp.name+" 进化成了 <b>"+evoName(mon.sp)+"</b>！体型变大，能力全面提升，体力完全恢复！",5200);
   refreshPartnerMesh();applyEvoVisual(partnerMesh,mon);
-  checkAchievements();
+  checkAchievements();saveGame();
  }
 }
 function applyEvoVisual(grp,mon){
@@ -1786,24 +3009,28 @@ function openMenu(){
   '<button class="miniBtn" id="buyBall">买精灵球 · 30星币</button>'+
   '<button class="miniBtn" id="buyPotion">买伤药 · 40星币</button>'+
   '<button class="miniBtn" id="usePotion" '+(G.potions<=0||partner().hp>=partner().maxHp?"disabled":"")+'>给伙伴用伤药</button></div></div>';
- var badgeNames={forest:"🌲 翡翠徽章",volcano:"🌋 熔火徽章",ruins:"🔮 晶辉徽章"};
- html+='<div class="menuSec"><h3>🏵️ 道馆徽章（'+Object.keys(G.badges).length+' / 3）</h3><div class="bagRow">'+
-  Object.keys(badgeNames).map(function(k){
-   return '<span class="chip" style="'+(G.badges[k]?"":"opacity:.4")+'">'+badgeNames[k]+(G.badges[k]?" ✓":" · 未获得")+"</span>";
-  }).join("")+'</div><div style="font-size:12.5px;color:#bfe3ff;margin-top:7px">挑战森林、火山、遗迹三位道馆守护者（地图上金色圆点），集齐徽章再战星尘龙更有把握！</div></div>';
+ html+='<div class="menuSec"><h3>🏵️ 道馆徽章（'+Object.keys(G.badges).length+' / 8）</h3><div class="bagRow">'+
+  Object.keys(BADGE_NAMES).map(function(k){
+   return '<span class="chip" style="'+(G.badges[k]?"":"opacity:.4")+'">'+BADGE_NAMES[k]+(G.badges[k]?" ✓":" · 未获得")+"</span>";
+  }).join("")+'</div><div style="font-size:12.5px;color:#bfe3ff;margin-top:7px">星辉岛 3 座道馆 + 珊瑚湾、曜沙、霜原、雾隐、曜辉大陆各 1 座。集齐 8 枚徽章解锁飞行，星尘龙随之苏醒！</div></div>';
  html+='<div class="menuSec"><h3>🏅 成就（'+Object.keys(G.ach).length+' / '+ACHIEVEMENTS.length+'）</h3><div class="achGrid">'+
   ACHIEVEMENTS.map(function(a){
    var got=G.ach[a[0]];
    return '<div class="achItem'+(got?" got":"")+'"><b>'+(got?"🏅":"🔒")+" "+a[1]+"</b><span>"+a[2]+"</span></div>";
   }).join("")+"</div></div>";
+ var qNow=questInfo();
  html+='<div class="menuSec"><h3>📜 任务进度</h3><div style="font-size:13.5px;line-height:1.9;color:#eaf7ff">'+
-  (G.questStage>0?"✅":"⬜")+" 拜访大木博士<br>"+
-  (caughtCount()>=3?"✅":"⬜")+" 收服 3 种精灵（"+Math.min(caughtCount(),3)+"/3）<br>"+
-  (caughtCount()>=6?"✅":"⬜")+" 收服 6 种精灵（"+Math.min(caughtCount(),6)+"/6）<br>"+
-  (Object.keys(G.badges).length>=3?"✅":"⬜")+" 集齐 3 枚道馆徽章（"+Object.keys(G.badges).length+"/3）<br>"+
+  "<b style='color:#ffd23f'>当前："+qNow.title+"</b><br>"+qNow.desc+"<br>"+
+  (G.talkedProf?"✅":"⬜")+" 拜访大木博士<br>"+
+  (caughtCount()>=3?"✅":"⬜")+" 收服 3 种精灵开通珊瑚湾航线（"+Math.min(caughtCount(),3)+"/3）<br>"+
+  LANDS.slice(1).map(function(L){
+   return (G.badges[L.guardian.badge]?"✅":(G.unlocked[L.id]?"🧭":"🔒"))+" "+L.name+" · "+BADGE_NAMES[L.guardian.badge]+(G.unlocked[L.id]?"":"（"+L.unlockHint+"）")+"<br>";
+  }).join("")+
+  (G.flyUnlocked?"✅":"⬜")+" 解锁飞行快速旅行<br>"+
   (G.champion?"✅":"⬜")+" 挑战传说星尘龙<br>"+
-  (caughtCount()>=8?"✅":"⬜")+" 集齐全部 8 种精灵图鉴（"+caughtCount()+"/8）</div></div>";
- html+='<div class="bagRow" style="margin-top:6px"><button class="miniBtn danger" id="resetGame">↺ 重新开始新冒险</button></div>';
+  (caughtCount()>=SPECIES.length?"✅":"⬜")+" 集齐全部 "+SPECIES.length+" 种精灵图鉴（"+caughtCount()+"/"+SPECIES.length+"）</div></div>";
+ html+='<div class="bagRow" style="margin-top:6px"><button class="miniBtn" id="saveNow">💾 立即存档</button><button class="miniBtn danger" id="resetGame">↺ 新游戏（清除存档）</button></div>'+
+  '<div style="font-size:12px;color:#bfe3ff;margin-top:7px">进度会自动保存在这台设备的浏览器里，刷新页面可继续冒险。</div>';
  $("menuBody").innerHTML=html;
  $("menuModal").classList.add("show");
  document.querySelectorAll("[data-partner]").forEach(function(b){
@@ -1813,11 +3040,11 @@ function openMenu(){
   });
  });
  $("buyBall").addEventListener("click",function(){
-  if(G.coins>=30){G.coins-=30;G.balls++;sfx("coin");updateHUD();openMenu();}
+  if(G.coins>=30){G.coins-=30;G.balls++;sfx("coin");updateHUD();saveGame();openMenu();}
   else toast("星币不足","击败或收服野生精灵可以赚星币。");
  });
  $("buyPotion").addEventListener("click",function(){
-  if(G.coins>=40){G.coins-=40;G.potions++;sfx("coin");updateHUD();openMenu();}
+  if(G.coins>=40){G.coins-=40;G.potions++;sfx("coin");updateHUD();saveGame();openMenu();}
   else toast("星币不足","击败或收服野生精灵可以赚星币。");
  });
  var up=$("usePotion");
@@ -1826,7 +3053,12 @@ function openMenu(){
   partner().hp=Math.min(partner().maxHp,partner().hp+Math.round(partner().maxHp*.45));
   sfx("heal");updateHUD();openMenu();
  });
- $("resetGame").addEventListener("click",function(){location.reload();});
+ $("saveNow").addEventListener("click",function(){saveGame();sfx("catch");toast("💾 已存档","队伍、图鉴、徽章、所在岛屿与任务进度都保存好了。");});
+ var resetArmed=false;
+ $("resetGame").addEventListener("click",function(){
+  if(!resetArmed){resetArmed=true;this.textContent="⚠️ 再点一次确认清除存档";return;}
+  clearSave();location.reload();
+ });
 }
 $("btnMenu").addEventListener("click",openMenu);
 
@@ -1836,7 +3068,23 @@ function angleLerp(a,b,t){
  if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;
  return a+d*Math.min(1,t);
 }
+function pierAt(x,z){
+ for(var i=0;i<PIERS.length;i++){var pr=PIERS[i];
+  if(distToSeg(x,z,pr.x1,pr.z1,pr.x2,pr.z2)<2.35)return pr;}
+ return null;
+}
 function updatePlayer(dt){
+ if(G.mode==="sail"){
+  player.position.copy(playerPos);
+  player.rotation.y=playerHeading;
+  var su=player.userData;
+  su.legL.rotation.x=0;su.legR.rotation.x=0;
+  var armSpread=(travel&&travel.type==="fly")?1.25:.18;
+  su.armL.rotation.z=armSpread;su.armR.rotation.z=-armSpread;
+  su.armL.rotation.x=0;su.armR.rotation.x=0;
+  return;
+ }
+ player.userData.armL.rotation.z=0;player.userData.armR.rotation.z=0;
  var f=0,r=0;
  if(keys["w"]||keys["arrowup"])f+=1;
  if(keys["s"]||keys["arrowdown"])f-=1;
@@ -1854,15 +3102,16 @@ function updatePlayer(dt){
   var dl=Math.hypot(dx,dz);dx/=dl;dz/=dl;
   var speed=run?11.5:6.4;
   var nx=playerPos.x+dx*speed*dt,nz=playerPos.z+dz*speed*dt;
-  var nr=Math.hypot(nx,nz);
-  if(nr>76){nx*=76/nr;nz*=76/nr;}
-  /* 水域与陡坡阻挡（桥面附近放行） */
+  /* 水域与陡坡阻挡（桥面与码头栈桥放行） */
   var nh=terrainH(nx,nz),nearBridge=Math.hypot(nx-27,nz-26)<8;
-  if(nh<.55&&!nearBridge){nx=playerPos.x;nz=playerPos.z;}
-  if(nh-playerPos.y>2.4){nx=playerPos.x;nz=playerPos.z;}
+  var pier=pierAt(nx,nz);
+  if(nh<.55&&!nearBridge&&!pier){nx=playerPos.x;nz=playerPos.z;}
+  if(!pier&&nh-playerPos.y>2.4){nx=playerPos.x;nz=playerPos.z;}
   /* 碰撞体推出 */
   for(var i=0;i<colliders.length;i++){var c=colliders[i];
-   var ddx=nx-c.x,ddz=nz-c.z,dd=Math.hypot(ddx,ddz),min=c.r+.55;
+   var ddx=nx-c.x;if(ddx>4||ddx<-4)continue;
+   var ddz=nz-c.z;if(ddz>4||ddz<-4)continue;
+   var dd=Math.hypot(ddx,ddz),min=c.r+.55;
    if(dd<min&&dd>.001){nx=c.x+ddx/dd*min;nz=c.z+ddz/dd*min;}}
   playerPos.x=nx;playerPos.z=nz;
   playerHeading=angleLerp(playerHeading,Math.atan2(dx,dz),dt*11);
@@ -1874,6 +3123,8 @@ function updatePlayer(dt){
  }
  var groundY=Math.max(terrainH(playerPos.x,playerPos.z),.45);
  if(Math.hypot(playerPos.x-27,playerPos.z-26)<7)groundY=Math.max(groundY,1.5);
+ var curPier=pierAt(playerPos.x,playerPos.z);
+ if(curPier)groundY=Math.max(groundY,curPier.y);
  playerPos.y+=(groundY-playerPos.y)*Math.min(1,dt*10);
  player.position.copy(playerPos);
  player.rotation.y=playerHeading;
@@ -1893,6 +3144,7 @@ function animateCreature(grp,sp,t,movingAmt,phase){
  if(p.flame){var s=1+Math.sin(t*11+phase)*.22;p.flame.scale.set(s,1+Math.sin(t*13+phase)*.3,s);}
  if(p.ring){p.ring.rotation.z+=.02;p.ring.position.y=1.05+Math.sin(t*2.4+phase)*.12;}
  if(grp.userData.evoRing)grp.userData.evoRing.rotation.z+=.03;
+ if(sp.shape==="gear"&&p.ring)p.ring.rotation.z+=.025;
 }
 function updateWilds(dt,t){
  wilds.forEach(function(w){
@@ -1924,7 +3176,7 @@ function updateWilds(dt,t){
    else{grp.position.x=nx;grp.position.z=nz;isMoving=true;}
    grp.rotation.y=angleLerp(grp.rotation.y,w.heading,dt*5);
   }
-  var hover=w.sp.shape==="bird"?.85:0;
+  var hover=(w.sp.shape==="bird"||w.sp.shape==="bat")?.85:((w.sp.shape==="star"||w.sp.shape==="magnet"||w.sp.shape==="lantern")?.4:0);
   var gy=Math.max(terrainH(grp.position.x,grp.position.z),.45)+hover;
   w.baseY=gy;
   grp.position.y=gy+(isMoving?Math.abs(Math.sin(t*7+w.phase))*.3:Math.sin(t*2.2+w.phase)*.05);
@@ -1935,6 +3187,13 @@ function updateWilds(dt,t){
 }
 function updatePartner(dt,t){
  if(!partnerMesh)return;
+ if(G.mode==="sail"){
+  var sideX=Math.cos(playerHeading)*1.7,sideZ=-Math.sin(playerHeading)*1.7;
+  partnerMesh.position.set(playerPos.x+sideX,playerPos.y+.15+Math.sin(t*3.2)*.16,playerPos.z+sideZ);
+  partnerMesh.rotation.y=playerHeading;
+  animateCreature(partnerMesh,partner().sp,t,.7,1.7);
+  return;
+ }
  if(G.mode==="battle"){
   partnerMesh.position.y=Math.max(terrainH(partnerMesh.position.x,partnerMesh.position.z),.45)+Math.abs(Math.sin(t*3.4))*.2;
   animateCreature(partnerMesh,partner().sp,t,.4,0);return;
@@ -1956,7 +3215,7 @@ function updatePartner(dt,t){
 }
 
 /* ================= 主循环 ================= */
-var clock=new THREE.Clock(),mapTimer=0,achTimer=0,introAngle=0;
+var clock=new THREE.Clock(),mapTimer=0,achTimer=0,introAngle=0,cullTimer=0,saveTimer=14;
 var camTargetPos=new THREE.Vector3(0,26,86),camLook=new THREE.Vector3(0,4,20);
 function frame(){
  requestAnimationFrame(frame);
@@ -1979,12 +3238,35 @@ function frame(){
    fl.sp.position.y+=dt*1.5;fl.sp.material.opacity=Math.max(0,1-fl.t/1.25);
    if(fl.t>1.25){scene.remove(fl.sp);floaters.splice(fi,1);}}
   /* 环境动画 */
-  clouds.forEach(function(c){c.position.x+=c.userData.speed*dt;if(c.position.x>230)c.position.x=-230;});
+  clouds.forEach(function(c){c.position.x+=c.userData.speed*dt;if(c.position.x>640)c.position.x=-640;});
   if(animated.windmill)animated.windmill.rotation.z+=dt*.85;
   if(animated.beacon)animated.beacon.rotation.y+=dt*.5;
   if(animated.lava)animated.lava.material.emissiveIntensity=1.45+Math.sin(t*3.2)*.4;
   if(animated.fountain){animated.fountain.position.y=3+Math.sin(t*2.2)*.22;animated.fountain.rotation.y+=dt*1.4;}
-  animated.crystals.forEach(function(c,ci){c.rotation.y+=dt*.35;c.material.emissiveIntensity=.45+Math.sin(t*2.4+ci)*.22;});
+  animated.crystals.forEach(function(c,ci){c.rotation.y+=dt*.35;if(c.material.emissiveIntensity!==undefined)c.material.emissiveIntensity=.45+Math.sin(t*2.4+ci)*.22;});
+  animated.gears.forEach(function(gr,gi){gr.rotation.z+=dt*(gi%2?-.55:.7);});
+  animated.turbines.forEach(function(tb){tb.rotation.z+=dt*1.7;});
+  animated.aurora.forEach(function(rib,ri){rib.material.opacity=.34+.24*Math.sin(t*.7+ri*1.9)+dayT*.25;});
+  if(routeDotMat)routeDotMat.opacity=.62+.3*Math.sin(t*3.2);
+  /* 分区剔除：远处岛屿整组隐藏 */
+  cullTimer-=dt;
+  if(cullTimer<=0){
+   cullTimer=.5;
+   LANDS.slice(1).forEach(function(L){
+    var grp=landGroups[L.id];if(!grp)return;
+    var d=Math.hypot(camera.position.x-L.cx,camera.position.z-L.cz);
+    grp.visible=d<(L.id==="continent"?470:360)||!G.started;
+   });
+   animated.aurora.forEach(function(rib){
+    rib.visible=Math.hypot(camera.position.x+305,camera.position.z+215)<560||!G.started;
+   });
+  }
+  /* 天空跟随相机，大世界任何位置都不会穿帮 */
+  skyMesh.position.copy(camera.position);
+  starPoints.position.copy(camera.position);
+  sunBall.position.set(camera.position.x+250,camera.position.y+185-dayT*150,camera.position.z+140);
+  moonBall.position.set(camera.position.x-230,camera.position.y+205,camera.position.z-170);
+  particles.position.set(Math.round(playerPos.x/24)*24,playerPos.y-3.5,Math.round(playerPos.z/24)*24);
   var pp=particles.geometry.attributes.position;
   for(var pi2=0;pi2<pSeed.length;pi2++){
    pp.setX(pi2,pp.getX(pi2)+Math.sin(t*.7+pSeed[pi2])*dt*.55);
@@ -2012,6 +3294,7 @@ function frame(){
   dayT+=(dayTarget-dayT)*Math.min(1,dt*1.4);
   applyDayNight(dayT);
   /* 游戏逻辑 */
+  updateTravel(dt,t);
   updatePlayer(dt);
   updateWilds(dt,t);
   updatePartner(dt,t);
@@ -2027,13 +3310,24 @@ function frame(){
    if($("mapModal").classList.contains("show"))drawMap($("bigMap"),true);}
   achTimer-=dt;
   if(achTimer<=0){achTimer=1.2;if(G.started)checkAchievements();}
+  saveTimer-=dt;
+  if(saveTimer<=0){saveTimer=14;if(G.started&&G.mode==="explore")saveGame();}
   /* 相机 */
   if(!G.started){
-   introAngle+=dt*.07;
-   camTargetPos.set(Math.sin(introAngle)*74,36+Math.sin(t*.24)*4,Math.cos(introAngle)*74);
-   camLook.set(0,5,-4);
+   introAngle+=dt*.055;
+   camTargetPos.set(Math.sin(introAngle)*92,47+Math.sin(t*.24)*5,Math.cos(introAngle)*92);
+   camLook.set(0,4,6);
    camera.position.lerp(camTargetPos,Math.min(1,dt*1.6));
    camera.lookAt(camLook);
+  }else if(G.mode==="sail"){
+   var fwdX=Math.sin(playerHeading),fwdZ=Math.cos(playerHeading);
+   var sailDist=(travel&&travel.type==="fly")?21:18;
+   camTargetPos.set(
+    playerPos.x-fwdX*sailDist+Math.cos(playerHeading)*6.5,
+    playerPos.y+7.5,
+    playerPos.z-fwdZ*sailDist-Math.sin(playerHeading)*6.5);
+   camera.position.lerp(camTargetPos,Math.min(1,dt*2.4));
+   camera.lookAt(playerPos.x+fwdX*7,playerPos.y+1.6,playerPos.z+fwdZ*7);
   }else if(G.mode==="battle"&&battle){
    camera.position.lerp(battle.camPos,Math.min(1,dt*2.6));
    camera.lookAt(battle.mid.x,battle.mid.y+1.7,battle.mid.z);
@@ -2065,6 +3359,24 @@ addEventListener("resize",function(){
 
 /* ================= 开始 ================= */
 var selectedStarter="lei";
+var hasSave=loadSave();
+if(hasSave){
+ refreshPartnerMesh();
+ document.querySelector(".starterRow").style.display="none";
+ $("saveInfo").style.display="block";
+ $("saveInfo").textContent="💾 "+saveSummary+"（进度保存在本机浏览器）";
+ $("btnStart").textContent="▶ 继续冒险";
+ $("btnNewGame").style.display="inline-block";
+ currentZone="";
+}
+$("btnSound").textContent=G.sound?"🔊":"🔇";
+if(G.night){dayT=1;dayTarget=1;$("btnDay").textContent="☀️";}
+var newGameArmed=false;
+$("btnNewGame").addEventListener("click",function(){
+ if(!newGameArmed){newGameArmed=true;this.textContent="⚠️ 再点一次确认清除存档并重开";return;}
+ clearSave();location.reload();
+});
+addEventListener("beforeunload",function(){saveGame();});
 document.querySelectorAll(".starterBtn").forEach(function(b){
  b.addEventListener("click",function(){
   selectedStarter=b.getAttribute("data-id");
@@ -2074,7 +3386,7 @@ document.querySelectorAll(".starterBtn").forEach(function(b){
 });
 $("btnStart").addEventListener("click",function(){
  audio();
- if(selectedStarter!=="lei"){
+ if(!saveLoaded&&selectedStarter!=="lei"){
   var sp=speciesById(selectedStarter);
   G.party=[makeMon(sp,5)];G.partnerIdx=0;
   G.caught={};G.caught[sp.id]=1;G.seen={};G.seen[sp.id]=1;
@@ -2083,16 +3395,27 @@ $("btnStart").addEventListener("click",function(){
  G.started=true;
  document.body.classList.remove("prestart");
  $("start").classList.add("gone");
+ scene.fog.near=95;scene.fog.far=305;
  camYaw=0;camPitch=.42;
  camera.position.set(playerPos.x,playerPos.y+9,playerPos.z+19);
  sfx("catch");startMusic();
- updateHUD();checkZone();
+ updateHUD();checkZone();saveGame();
  var spName=partner().sp.name;
  setTimeout(function(){
-  toast("🌟 欢迎来到星辉群岛！","你的伙伴是 <b>"+spName+"</b>。先去喷泉旁找头顶有「!」的大木博士吧——跟着小地图上的金色星标走！",5200);
+  if(saveLoaded){
+   var land=landById(currentLandId()||"star");
+   toast("🌟 欢迎回来，训练家！","你正在 <b>"+land.name+" · "+land.town.name+"</b>，伙伴是 "+spName+" Lv."+partner().lv+"。当前任务："+questInfo().title+"。",5600);
+  }else{
+   toast("🌟 欢迎来到星辉群岛！","你的伙伴是 <b>"+spName+"</b>。先去喷泉旁找头顶有「!」的大木博士吧——五座岛屿与大陆的冒险从这里开始！",5600);
+  }
  },450);
 });
 updateHUD();
+window.__STARLIGHT__={G:G,LANDS:LANDS,playerPos:playerPos,sailTo:sailTo,flyTo:flyTo,saveGame:saveGame,
+ questInfo:questInfo,currentLandId:currentLandId,openRouteModal:openRouteModal,
+ teleportLand:function(id){var L=landById(id);var tp=landXY(L,L.town.dx,L.town.dz);
+  playerPos.set(tp.x+4,terrainH(tp.x+4,tp.z+6),tp.z+6);G.visited[id]=true;G.unlocked[id]=true;
+  currentZone="";updateHUD();return L.name;}};
 requestAnimationFrame(frame);
 </script>
 </body>
