@@ -6,6 +6,9 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>精灵宝可梦 3D · 星辉群岛大冒险</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#07182b;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
@@ -180,6 +183,218 @@ body.prestart .hud,body.prestart #topBtns,body.prestart #joy,body.prestart #actB
 #btnNewGame{margin-top:10px;font-size:14px;font-weight:800;color:#dff3ff;background:rgba(8,40,70,.8);border:2px solid rgba(150,225,255,.6);border-radius:99px;padding:10px 26px;min-height:44px}
 #travelBanner{position:fixed;z-index:13;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(6,28,52,.85);border:1.5px solid #ffd23f;border-radius:99px;padding:9px 22px;font-weight:900;font-size:15px;display:none;white-space:nowrap;backdrop-filter:blur(8px)}
 #travelBanner.show{display:block}
+/* ============ 产品级视觉系统 v3 ============ */
+:root{--gold:#ffd23f;--gold2:#ffb703;--ink:#0a2c4e;--glass:linear-gradient(150deg,rgba(10,44,78,.88),rgba(8,64,96,.78));--glassLine:rgba(255,210,63,.55)}
+body{font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+.vignette{background:radial-gradient(ellipse at center,transparent 52%,rgba(2,14,32,.5) 100%),linear-gradient(180deg,rgba(10,60,110,.14),transparent 22%,transparent 82%,rgba(2,16,36,.28))}
+button{transition:transform .12s,filter .12s,box-shadow .12s}
+button:active{transform:scale(.96)}
+/* 电影黑边（登岛/航行时滑入） */
+.letterbox{position:fixed;left:0;right:0;height:0;background:#020a18;z-index:8;transition:height .7s cubic-bezier(.6,0,.2,1);pointer-events:none}
+.letterbox.top{top:0}.letterbox.bottom{bottom:0}
+body.cinematic .letterbox{height:6.5vh}
+/* ---------- 开场主视觉 ---------- */
+#start{background:linear-gradient(180deg,rgba(3,18,42,.55) 0%,transparent 30%,transparent 46%,rgba(2,14,34,.86) 100%)}
+#start:before{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(ellipse 70% 34% at 50% 108%,rgba(255,183,3,.28),transparent 70%),
+ radial-gradient(ellipse 46% 26% at 82% 8%,rgba(255,233,138,.35),transparent 70%)}
+.startTopBar{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;justify-content:space-between;padding:0 20px;pointer-events:none}
+.editionTag{font-size:11px;font-weight:900;letter-spacing:.28em;color:#ffe9a8;background:rgba(6,28,52,.55);border:1px solid rgba(255,210,63,.5);border-radius:99px;padding:6px 14px;backdrop-filter:blur(6px)}
+.editionTag.ghost{color:#c8e9ff;border-color:rgba(150,225,255,.4)}
+.startInner{position:relative;max-width:840px;width:100%}
+.logoEmblem{position:relative;width:96px;margin:0 auto}
+.logoEmblem:before{content:"";position:absolute;inset:-13px;border-radius:50%;border:2px dashed rgba(255,210,63,.75);animation:spinSlow 14s linear infinite}
+.logoEmblem:after{content:"";position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,63,.35),transparent 68%)}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.logoBall{width:84px;height:84px;border-width:5px;box-shadow:0 18px 40px rgba(0,0,0,.55),inset -12px -14px 24px rgba(0,0,0,.28),inset 10px 12px 20px rgba(255,255,255,.5);position:relative;z-index:1}
+.emblemStar{position:absolute;color:#ffe98a;text-shadow:0 0 12px #ffb703;animation:twinkle 1.8s ease-in-out infinite;z-index:1}
+.emblemStar.s1{left:-26px;top:8px;font-size:19px}.emblemStar.s2{right:-24px;top:26px;font-size:15px;animation-delay:.6s}.emblemStar.s3{right:-8px;bottom:-8px;font-size:12px;animation-delay:1.1s}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(25deg)}}
+h1.title{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif;font-weight:400;letter-spacing:.1em;font-size:clamp(46px,9.5vw,88px);display:flex;justify-content:center;align-items:baseline;gap:.14em}
+.titleMain{background:linear-gradient(180deg,#ffffff 4%,#fff3b0 30%,#ffd23f 55%,#ff9f1a 82%,#e56b00);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 2px 0 #8a4b00) drop-shadow(0 5px 0 rgba(120,52,0,.9)) drop-shadow(0 12px 26px rgba(0,0,0,.6))}
+.title3d{font-size:.72em;background:linear-gradient(180deg,#eaf7ff,#7dd3fc 45%,#1d7fd1 85%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 2px 0 #0b3d63) drop-shadow(0 5px 0 rgba(8,44,76,.9)) drop-shadow(0 12px 24px rgba(0,0,0,.6));transform:rotate(-4deg)}
+.subtitle{display:flex;align-items:center;justify-content:center;gap:16px;font-size:clamp(14px,3vw,20px);letter-spacing:.5em;text-indent:.5em;color:#ffe9a8}
+.subLine{height:2px;width:min(110px,18vw);background:linear-gradient(90deg,transparent,var(--gold));border-radius:2px}
+.subLine:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+.startDesc{font-size:15px;text-wrap:balance;background:linear-gradient(180deg,rgba(4,24,48,.55),rgba(4,24,48,.42));border:1px solid rgba(150,225,255,.28);border-radius:16px;padding:10px 18px;backdrop-filter:blur(5px)}
+.subtitle{text-shadow:0 2px 0 rgba(60,34,0,.9),0 4px 18px rgba(0,0,0,.85);white-space:nowrap}
+.subtitle .subTxt{background:linear-gradient(90deg,transparent,rgba(4,24,48,.62) 18%,rgba(4,24,48,.62) 82%,transparent);border-radius:99px;padding:5px 26px 5px calc(26px + .5em);backdrop-filter:blur(4px)}
+.subtitle .subLine{box-shadow:0 2px 10px rgba(0,0,0,.7)}
+.starterRow{gap:14px;margin-top:18px;perspective:900px}
+.starterBtn{position:relative;overflow:hidden;min-width:168px;padding:16px 16px 13px;border-radius:20px;border:2px solid rgba(255,210,63,.45);
+ background:linear-gradient(165deg,rgba(16,58,96,.92),rgba(7,32,58,.94));box-shadow:0 16px 38px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+.starterBtn:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 90% 55% at 50% -8%,rgba(255,255,255,.35),transparent 65%);pointer-events:none}
+.starterBtn:after{content:"";position:absolute;top:-60%;bottom:-60%;left:-30%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.32),transparent);transform:rotate(14deg) translateX(-220%);pointer-events:none}
+.starterBtn:hover{transform:translateY(-6px) rotateX(4deg);border-color:var(--gold)}
+.starterBtn:hover:after{transform:rotate(14deg) translateX(560%);transition:transform .8s ease}
+.starterBtn.sel{border-color:var(--gold);background:linear-gradient(165deg,rgba(122,78,0,.92),rgba(64,38,0,.95));transform:translateY(-8px) scale(1.045);
+ box-shadow:0 22px 48px rgba(255,183,3,.45),0 0 0 2px rgba(255,233,138,.65),inset 0 1px 0 rgba(255,255,255,.4)}
+.starterBtn .sOrb{width:66px;height:66px;font-size:30px;border-width:3px;box-shadow:0 10px 24px rgba(0,0,0,.45),inset -8px -10px 16px rgba(0,0,0,.25),inset 6px 8px 14px rgba(255,255,255,.55);font-family:"ZCOOL QingKe HuangYou",sans-serif}
+.starterBtn.sel .sOrb{animation:bob 1.6s ease-in-out infinite}
+.starterBtn .sName{font-size:19px;letter-spacing:.12em}
+.typeBadge{display:inline-block;font-size:11px;font-weight:900;color:#10222e;padding:2px 10px;border-radius:99px;vertical-align:2px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.cardType{margin-top:7px}
+.statBars{margin-top:10px;text-align:left;display:grid;gap:5px}
+.statBars label{display:flex;align-items:center;gap:8px;font-size:11px;color:#c8e9ff;font-weight:700}
+.statBars i{flex:1;height:6px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;display:block}
+.statBars b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#37e0a0,#ffd23f)}
+.rarity{margin-top:9px;font-size:11px;letter-spacing:.22em;color:#ffe98a;font-weight:900}
+.feat{background:rgba(6,28,52,.72);border-color:rgba(255,210,63,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+#btnStart{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif;font-weight:400;font-size:27px;letter-spacing:.3em;text-indent:.3em;padding:16px 62px;
+ background:linear-gradient(180deg,#fff3b0,#ffd23f 45%,#ff9f1a);border:3px solid #fff8dc;
+ box-shadow:0 16px 42px rgba(255,167,0,.55),0 7px 0 #b45f06,inset 0 2px 0 rgba(255,255,255,.85);animation:startPulse 2.2s ease-in-out infinite}
+@keyframes startPulse{0%,100%{box-shadow:0 16px 42px rgba(255,167,0,.45),0 7px 0 #b45f06,inset 0 2px 0 rgba(255,255,255,.85)}50%{box-shadow:0 16px 56px rgba(255,183,3,.8),0 7px 0 #b45f06,inset 0 2px 0 rgba(255,255,255,.85)}}
+#saveInfo{display:inline-block;background:rgba(6,28,52,.8);border:1px solid var(--glassLine);border-radius:99px;padding:8px 20px}
+.startKeys{letter-spacing:.06em}
+/* ---------- HUD ---------- */
+#quest{background:var(--glass);border:1.5px solid var(--glassLine);border-radius:18px;box-shadow:0 14px 36px rgba(0,10,26,.5),inset 0 1px 0 rgba(255,255,255,.22)}
+#quest .qtag{background:linear-gradient(90deg,#ffe45e,#ffb703);box-shadow:0 3px 10px rgba(255,183,3,.5)}
+#questTitle{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-weight:400;font-size:19px;letter-spacing:.08em}
+.chip{background:var(--glass);border:1.5px solid var(--glassLine);box-shadow:0 10px 26px rgba(0,10,26,.45),inset 0 1px 0 rgba(255,255,255,.2);font-variant-numeric:tabular-nums}
+.badgeIco{font-size:15px}
+#minimapWrap{border:3px solid var(--gold);box-shadow:0 14px 36px rgba(0,10,26,.55),0 0 0 4px rgba(10,44,78,.65),inset 0 0 24px rgba(0,40,80,.5)}
+#minimapWrap .north{color:#ffe98a}
+.roundBtn{border:2px solid rgba(255,210,63,.65);background:var(--glass);box-shadow:0 10px 26px rgba(0,10,26,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+.roundBtn:hover{transform:translateY(-2px);border-color:var(--gold)}
+#partnerCard{background:var(--glass);border:1.5px solid var(--glassLine);border-radius:18px;box-shadow:0 14px 36px rgba(0,10,26,.5)}
+#partnerOrb{box-shadow:inset -6px -8px 14px rgba(0,0,0,.25),inset 5px 6px 12px rgba(255,255,255,.55),0 6px 16px rgba(0,0,0,.4);font-family:"ZCOOL QingKe HuangYou",sans-serif}
+.hpbar{position:relative;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.hpfill{position:relative;overflow:hidden}
+.hpfill:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 55%)}
+.hpfill.low{animation:hpWarn .7s ease-in-out infinite alternate}
+@keyframes hpWarn{from{filter:brightness(.85)}to{filter:brightness(1.35)}}
+#prompt{border-color:#fff8dc;box-shadow:0 14px 34px rgba(0,0,0,.5),0 5px 0 #b45f06;font-size:16px}
+#toast{border:2px solid var(--gold);background:linear-gradient(150deg,rgba(12,52,88,.96),rgba(90,58,0,.92));border-radius:20px}
+#toast.show{animation:toastIn .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes toastIn{from{transform:translateX(-50%) translateY(-26px) scale(.88)}to{transform:translateX(-50%) translateY(0) scale(1)}}
+#toast .t1{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-weight:400;font-size:23px;letter-spacing:.08em;color:#ffe98a}
+#zoneName{top:calc(9vh + env(safe-area-inset-top,0px))}
+#zoneName .z1{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-weight:400;font-size:clamp(34px,7vw,58px);letter-spacing:.34em;text-indent:.34em;
+ background:linear-gradient(180deg,#fff,#ffe9a8 60%,#ffb703);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 3px 0 rgba(90,52,0,.85)) drop-shadow(0 10px 26px rgba(0,0,0,.65))}
+#zoneName .z2{letter-spacing:.62em;text-indent:.62em;margin-top:2px}
+#zoneName:before,#zoneName:after{content:"";display:block;height:2px;width:min(420px,72vw);margin:8px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+#keysHint{border:1px solid rgba(150,225,255,.35);border-radius:14px}
+/* ---------- 战斗 ---------- */
+#battle{border:2px solid var(--glassLine);border-radius:24px;background:linear-gradient(160deg,rgba(8,36,66,.95),rgba(10,58,92,.93));box-shadow:0 30px 80px rgba(0,6,20,.7),inset 0 1px 0 rgba(255,255,255,.22)}
+.fighter{background:rgba(255,255,255,.07);border:1.5px solid rgba(150,225,255,.35);border-radius:16px;padding:11px 14px}
+.fighter.enemy{border-color:rgba(255,143,163,.5)}
+.fighter .fname{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-weight:400;font-size:21px;letter-spacing:.06em}
+.vsBadge{position:absolute;left:50%;top:34px;transform:translate(-50%,0) rotate(-6deg);font-family:"ZCOOL QingKe HuangYou",sans-serif;font-size:21px;color:#4a2c00;
+ background:linear-gradient(180deg,#ffe45e,#ffb703);border:2.5px solid #fff8dc;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.5);z-index:2}
+#battleLog{background:rgba(2,14,30,.55);border:1px solid rgba(150,225,255,.28);border-radius:14px;font-size:15px}
+.moveBtn{position:relative;border:2px solid rgba(255,255,255,.75);border-radius:16px;box-shadow:0 6px 0 rgba(6,30,52,.55),0 12px 24px rgba(0,0,0,.35);overflow:hidden}
+.moveBtn:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.5),transparent 48%);pointer-events:none}
+.moveBtn:hover:not(:disabled){transform:translateY(-3px)}
+.moveBtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgba(6,30,52,.55)}
+.subBtn{border-color:rgba(255,210,63,.55);background:rgba(255,255,255,.09)}
+.subBtn.capture{background:linear-gradient(135deg,#ff5a6e,#ff7b54);box-shadow:0 6px 0 #8f1d2c}
+/* ---------- 弹窗 / 图鉴 / 菜单 ---------- */
+.modal{background:rgba(2,12,28,.68)}
+.modal.show .sheet{animation:sheetIn .42s cubic-bezier(.2,1.35,.4,1)}
+@keyframes sheetIn{from{transform:translateY(38px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+.sheet{border:2px solid var(--glassLine);border-radius:26px;background:linear-gradient(165deg,#0c3560,#0a2a4a 60%,#123a5e);box-shadow:0 36px 90px rgba(0,4,16,.75),inset 0 1px 0 rgba(255,255,255,.22)}
+.sheet h2{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-weight:400;font-size:29px;letter-spacing:.12em;color:#ffe98a;text-shadow:0 3px 0 rgba(90,52,0,.7)}
+.closeBtn{border-color:rgba(255,210,63,.6)}
+.closeBtn:hover{background:rgba(255,71,87,.75);transform:rotate(90deg)}
+#bigMap{border:3px solid var(--gold);box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.dexCard{position:relative;overflow:hidden;background:linear-gradient(165deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1.5px solid rgba(255,210,63,.4);transition:transform .16s,box-shadow .16s}
+.dexCard:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.45)}
+.dexCard.legendCard{border-color:#e9d5ff;background:linear-gradient(165deg,rgba(168,85,247,.34),rgba(76,29,149,.28));box-shadow:0 0 26px rgba(168,85,247,.45)}
+.dexOrb{box-shadow:inset -8px -10px 16px rgba(0,0,0,.25),inset 6px 8px 14px rgba(255,255,255,.55),0 10px 22px rgba(0,0,0,.4);font-family:"ZCOOL QingKe HuangYou",sans-serif}
+.dexNo{position:absolute;top:9px;left:12px;font-size:11px;font-weight:900;color:rgba(255,233,168,.85);letter-spacing:.1em}
+.dexStats{margin-top:9px;display:grid;gap:4px;text-align:left}
+.dexStats label{display:flex;align-items:center;gap:7px;font-size:10.5px;color:#bfe3ff;font-weight:700}
+.dexStats i{flex:1;height:5px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;display:block}
+.dexStats b{display:block;height:100%;background:linear-gradient(90deg,#4cc9f0,#c084fc);border-radius:99px}
+.partyRow{background:linear-gradient(120deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border-color:rgba(255,210,63,.35)}
+.miniBtn{box-shadow:0 4px 0 #b45f06}
+.miniBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #b45f06}
+.routeBtn{border-color:rgba(255,210,63,.45);background:linear-gradient(120deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
+.routeBtn:hover:not(:disabled){transform:translateX(4px)}
+#dialogue{border-color:var(--gold2);box-shadow:0 26px 64px rgba(0,6,20,.65)}
+#dlgName{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-weight:400;font-size:18px;letter-spacing:.1em}
+#dlgNext{box-shadow:0 4px 0 #c2410c}
+/* 胜利结算卡 */
+.victorySheet{width:min(460px,94vw);text-align:center;overflow:hidden;position:relative;padding:30px 28px 26px}
+.victoryRays{position:absolute;left:50%;top:-46%;width:640px;height:640px;transform:translateX(-50%);pointer-events:none;opacity:.34;
+ background:repeating-conic-gradient(from 0deg,rgba(255,210,63,.85) 0 7deg,transparent 7deg 16deg);border-radius:50%;animation:spinSlow 26s linear infinite;
+ -webkit-mask-image:radial-gradient(circle,#000 0 34%,transparent 68%);mask-image:radial-gradient(circle,#000 0 34%,transparent 68%)}
+.victoryKicker{letter-spacing:.5em;text-indent:.5em;font-size:11px;font-weight:900;color:#ffe98a;position:relative}
+.victorySheet h2{font-size:38px;position:relative}
+.victoryOrb{width:92px;height:92px;margin:14px auto 10px;border-radius:50%;display:grid;place-items:center;font-size:42px;font-family:"ZCOOL QingKe HuangYou",sans-serif;
+ border:3.5px solid #fff8dc;box-shadow:0 16px 40px rgba(0,0,0,.5),inset -10px -12px 20px rgba(0,0,0,.25),inset 8px 10px 18px rgba(255,255,255,.55);position:relative;animation:bob 1.8s ease-in-out infinite}
+.xpRow{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:900;color:#ffe98a;position:relative}
+.xpBarWrap{flex:1;height:13px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;box-shadow:inset 0 1px 4px rgba(0,0,0,.55)}
+#victoryXp{height:100%;width:0;background:linear-gradient(90deg,#37e0a0,#ffd23f);border-radius:99px;transition:width 1.1s cubic-bezier(.2,.9,.3,1)}
+.victoryRewards{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:15px;position:relative}
+#victoryBtn{margin-top:19px;font-family:"ZCOOL QingKe HuangYou",sans-serif;font-size:21px;letter-spacing:.24em;text-indent:.24em;color:#4a2c00;
+ background:linear-gradient(180deg,#ffe45e,#ffb703);border:3px solid #fff8dc;border-radius:99px;padding:13px 44px;box-shadow:0 12px 32px rgba(255,167,0,.5),0 6px 0 #b45f06;position:relative}
+/* 触控 */
+#joy{background:radial-gradient(circle,rgba(255,255,255,.16),rgba(10,44,78,.4));border-color:rgba(255,210,63,.6)}
+.actBtn{border-color:#fff8dc}
+#travelBanner{border-color:var(--gold);font-family:"ZCOOL QingKe HuangYou",sans-serif;font-weight:400;letter-spacing:.14em;font-size:17px;box-shadow:0 14px 36px rgba(0,10,26,.55)}
+@media (max-width:640px){
+ .startTopBar{justify-content:center}.editionTag.ghost{display:none}
+ .starterBtn{min-width:104px;padding:11px 9px 10px}
+ .starterBtn .sOrb{width:50px;height:50px;font-size:24px}
+ .statBars{display:none}
+ #btnStart{font-size:23px;padding:14px 46px}
+ .vsBadge{display:none}
+ #zoneName{top:calc(15vh + env(safe-area-inset-top,0px))}
+ .logoBall{width:64px;height:64px}.logoEmblem{width:74px}
+ .startDesc{display:block;font-size:13px;line-height:1.6}
+}
+.sOrb.art,.dexOrb.art{border:none;background:none!important;box-shadow:none;border-radius:0;overflow:visible}
+.sOrb.art{width:156px;height:122px;margin-top:-6px}
+.dexOrb.art{width:118px;height:94px}
+.sOrb.art img,.dexOrb.art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+@media (max-width:640px){
+ #start{align-items:center}
+ .startInner{padding:8px 12px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .logoEmblem{width:56px}.logoBall{width:50px;height:50px;border-width:4px}
+ .logoEmblem:before{inset:-9px}.logoEmblem:after{inset:-15px}
+ h1.title{font-size:44px;margin-top:4px}
+ .subtitle{font-size:12.5px;letter-spacing:.22em;text-indent:0;gap:0;margin-top:3px}
+ .subtitle .subLine{display:none}
+ .subtitle .subTxt{padding:5px 18px 5px calc(18px + .22em)}
+ .startDesc{display:none}
+ .starterRow{flex-wrap:nowrap;gap:8px;margin-top:12px}
+ .starterBtn{flex:1;min-width:0;padding:9px 5px 8px;border-radius:16px}
+ .starterBtn .sOrb.art{width:96px;height:78px}
+ .starterBtn .sName{font-size:16px}
+ .starterBtn .sMeta{font-size:10.5px;line-height:1.45}
+ .cardType{margin-top:5px;font-size:10px;padding:1px 8px}
+ .rarity{font-size:9.5px;margin-top:6px;letter-spacing:.12em}
+ .featRow{display:none}
+ #btnStart{margin-top:14px;font-size:22px;padding:13px 42px}
+ .startKeys{font-size:11px;margin-top:9px}
+ .startTopBar{top:calc(10px + env(safe-area-inset-top,0px));padding:0 12px}
+ .editionTag{font-size:9.5px;padding:5px 10px}
+}
+@media (max-height:560px) and (min-width:641px){
+ .startDesc,.featRow{display:none}
+ .logoBall{width:56px;height:56px}.logoEmblem{width:64px}
+ h1.title{font-size:52px}
+ .starterBtn .sOrb.art{width:84px;height:68px}
+ .statBars{display:none}
+}
+@media (min-width:641px) and (max-height:960px){
+ .startInner{padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .logoBall{width:62px;height:62px}.logoEmblem{width:72px}
+ h1.title{font-size:64px}
+ .startDesc{margin-top:9px;padding:8px 16px;font-size:13.5px}
+ .starterRow{margin-top:11px}
+ .starterBtn{padding:11px 14px 10px}
+ .starterBtn .sOrb.art{width:128px;height:98px}
+ .featRow{margin-top:10px}
+ #btnStart{margin-top:13px;padding:13px 54px;font-size:24px}
+ .startKeys{margin-top:8px}
+}
+@media (max-width:640px){.startKeys{white-space:nowrap;font-size:10.5px}}
+@media (prefers-reduced-motion:reduce){.logoEmblem:before,.victoryRays,#btnStart,.emblemStar{animation:none}}
 </style>
 </head>
 <body class="prestart">
@@ -198,6 +413,7 @@ body.prestart .hud,body.prestart #topBtns,body.prestart #joy,body.prestart #actB
   <div id="resRow">
     <div class="chip"><span class="ballIco"></span><span id="ballCount">12</span></div>
     <div class="chip"><span class="coinIco">星</span><span id="coinCount">0</span></div>
+    <div class="chip" title="道馆徽章"><span class="badgeIco">🏵️</span><span id="badgeCount">0/8</span></div>
   </div>
   <div id="minimapWrap" title="打开大地图"><canvas id="minimap" width="264" height="264"></canvas><span class="north">N ▲</span></div>
 </div>
@@ -215,7 +431,7 @@ body.prestart .hud,body.prestart #topBtns,body.prestart #joy,body.prestart #actB
 <div class="hud" id="partnerCard">
   <div id="partnerOrb">雷</div>
   <div>
-    <div><span id="partnerName">雷芽兽</span> <span id="partnerLv">Lv.5</span></div>
+    <div><span id="partnerName">雷芽兽</span> <span id="partnerLv">Lv.5</span> <span id="partnerType" class="typeBadge">电</span></div>
     <div class="hpbar"><div class="hpfill" id="partnerHp"></div></div>
   </div>
 </div>
@@ -244,6 +460,7 @@ body.prestart .hud,body.prestart #topBtns,body.prestart #joy,body.prestart #actB
       <div class="hpnum" id="bEnHpNum"></div>
     </div>
   </div>
+  <div class="vsBadge">VS</div>
   <div id="battleLog">野生的精灵出现了！</div>
   <div id="battleBtns"></div>
   <div id="battleSub">
@@ -304,17 +521,31 @@ body.prestart .hud,body.prestart #topBtns,body.prestart #joy,body.prestart #actB
   </div>
 </div>
 <div id="travelBanner"></div>
+<div class="letterbox top"></div><div class="letterbox bottom"></div>
+<div class="modal" id="victoryModal">
+  <div class="sheet victorySheet">
+    <div class="victoryRays"></div>
+    <div class="victoryKicker">BATTLE CLEAR</div>
+    <h2 id="victoryTitle">胜利！</h2>
+    <div class="victoryOrb" id="victoryOrb">★</div>
+    <div class="sub" id="victoryDesc" style="text-align:center"></div>
+    <div class="xpRow"><span id="victoryLv">Lv.5</span><div class="xpBarWrap"><div id="victoryXp"></div></div><span id="victoryXpTxt">+0 XP</span></div>
+    <div class="victoryRewards" id="victoryRewards"></div>
+    <button id="victoryBtn">继续冒险 ▶</button>
+  </div>
+</div>
 
 <div id="start">
+  <div class="startTopBar"><span class="editionTag">STARLIGHT ISLANDS · 大世界版</span><span class="editionTag ghost">5 岛 + 大陆 · 19 精灵 · 8 道馆</span></div>
   <div class="startInner">
-    <div class="logoBall"></div>
-    <h1 class="title">精灵宝可梦 3D</h1>
-    <div class="subtitle">星 辉 群 岛 · 大 世 界 冒 险</div>
+    <div class="logoEmblem"><div class="logoBall"></div><span class="emblemStar s1">✦</span><span class="emblemStar s2">✦</span><span class="emblemStar s3">✦</span></div>
+    <h1 class="title"><span class="titleMain">精灵宝可梦</span><span class="title3d">3D</span></h1>
+    <div class="subtitle"><span class="subLine"></span><span class="subTxt">星 辉 群 岛 · 大 世 界 冒 险</span><span class="subLine"></span></div>
     <p class="startDesc">这不是一座小岛——而是五座岛屿与一片大陆组成的完整地区：星辉岛、珊瑚湾、曜沙岛、霜原岛、雾隐岛与北方的曜辉大陆。乘船跨越星辉海，收服 19 种精灵、集齐 8 枚道馆徽章，最后挑战传说中的星尘龙！</p>
     <div class="starterRow" role="radiogroup" aria-label="选择初始精灵">
-      <button class="starterBtn sel" data-id="lei"><div class="sOrb" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),#ffd23f">雷</div><div class="sName">雷芽兽</div><div class="sMeta">电属性 · 速度快<br>克制水 / 飞行</div></button>
-      <button class="starterBtn" data-id="yan"><div class="sOrb" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),#ff7b54">焰</div><div class="sName">焰尾狐</div><div class="sMeta">火属性 · 攻击高<br>克制草 / 冰</div></button>
-      <button class="starterBtn" data-id="cang"><div class="sOrb" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),#4cc9f0">沧</div><div class="sName">沧澜龟</div><div class="sMeta">水属性 · 血厚防高<br>克制火 / 岩石</div></button>
+      <button class="starterBtn sel" data-id="lei"><div class="sOrb" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),#ffd23f">雷</div><div class="sName">雷芽兽</div><div class="sMeta">电属性 · 速度快<br>克制水 / 飞行</div><span class="typeBadge cardType" style="background:#ffd23f">电属性</span><div class="statBars"><label>体力<i><b style="width:62%"></b></i></label><label>攻击<i><b style="width:78%"></b></i></label><label>速度<i><b style="width:88%"></b></i></label></div><div class="rarity">★★★ 初始伙伴</div></button>
+      <button class="starterBtn" data-id="yan"><div class="sOrb" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),#ff7b54">焰</div><div class="sName">焰尾狐</div><div class="sMeta">火属性 · 攻击高<br>克制草 / 冰</div><span class="typeBadge cardType" style="background:#ff7b54">火属性</span><div class="statBars"><label>体力<i><b style="width:58%"></b></i></label><label>攻击<i><b style="width:92%"></b></i></label><label>速度<i><b style="width:80%"></b></i></label></div><div class="rarity">★★★ 初始伙伴</div></button>
+      <button class="starterBtn" data-id="cang"><div class="sOrb" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),#4cc9f0">沧</div><div class="sName">沧澜龟</div><div class="sMeta">水属性 · 血厚防高<br>克制火 / 岩石</div><span class="typeBadge cardType" style="background:#4cc9f0">水属性</span><div class="statBars"><label>体力<i><b style="width:95%"></b></i></label><label>攻击<i><b style="width:64%"></b></i></label><label>速度<i><b style="width:42%"></b></i></label></div><div class="rarity">★★★ 初始伙伴</div></button>
     </div>
     <div class="featRow">
       <span class="feat">🏝️ 5岛+大陆大世界</span><span class="feat">⛵ 乘船航行</span><span class="feat">⚔️ 回合制对战</span><span class="feat">🔴 投球收服19种</span><span class="feat">🏵️ 8座道馆</span><span class="feat">💾 自动存档</span>
@@ -422,9 +653,9 @@ try{
  if(/swiftshader|software|llvmpipe|basic render/i.test(_rn))LOWFX=true;
 }catch(e){}
 var renderer=new THREE.WebGLRenderer({antialias:!LOWFX,powerPreference:"high-performance"});
-renderer.setPixelRatio(LOWFX?1:Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(LOWFX?1:Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=!LOWFX;renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.shadowMap.enabled=!LOWFX;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 container.appendChild(renderer.domElement);
@@ -432,7 +663,7 @@ container.appendChild(renderer.domElement);
 var hemi=new THREE.HemisphereLight(0xcfeaff,0x5a8f5a,.85);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2cf,1.55);
 sun.position.set(60,90,35);sun.castShadow=!LOWFX;
-sun.shadow.mapSize.set(1024,1024);
+sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;
 sun.shadow.camera.left=-58;sun.shadow.camera.right=58;sun.shadow.camera.top=58;sun.shadow.camera.bottom=-58;
 sun.shadow.camera.far=280;sun.shadow.bias=-0.0006;
 scene.add(sun);scene.add(sun.target);
@@ -466,7 +697,7 @@ var clouds=[];
  for(var i=0;i<38;i++){
   var cl=new THREE.Group(),n=3+Math.floor(Math.random()*4);
   for(var j=0;j<n;j++){var s=new THREE.Mesh(new THREE.SphereGeometry(2.4+Math.random()*3.2,10,8),cm);
-   s.position.set(j*3.4-n*1.6,Math.random()*1.2,Math.random()*2.4-1.2);s.scale.y=.55;cl.add(s);}
+   s.position.set(j*3.4-n*1.6,Math.random()*1.6,Math.random()*2.4-1.2);s.scale.y=.78;cl.add(s);}
   cl.position.set(-580+Math.random()*1160,44+Math.random()*30,-660+Math.random()*1000);
   cl.userData.speed=.35+Math.random()*.6;scene.add(cl);clouds.push(cl);
  }
@@ -698,7 +929,7 @@ function onPath(x,z){for(var i=0;i<PATHS.length;i++){var p=PATHS[i];if(distToSeg
 /* ================= 建模小工具 ================= */
 function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?.75:r,metalness:0});}
 function mesh(geo,m,x,y,z,parent){var o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);o.castShadow=true;o.receiveShadow=false;if(parent)parent.add(o);return o;}
-function sph(r,c,x,y,z,p,sx,sy,sz){var o=mesh(new THREE.SphereGeometry(r,15,11),mat(c,.65),x,y,z,p);if(sx)o.scale.set(sx,sy||sx,sz||sx);return o;}
+function sph(r,c,x,y,z,p,sx,sy,sz){var o=mesh(new THREE.SphereGeometry(r,22,16),mat(c,.58),x,y,z,p);if(sx)o.scale.set(sx,sy||sx,sz||sx);return o;}
 function box(w,h,d,c,x,y,z,p){return mesh(new THREE.BoxGeometry(w,h,d),mat(c,.8),x,y,z,p);}
 function cyl(rt,rb,h,c,x,y,z,p,seg){return mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14),mat(c,.8),x,y,z,p);}
 function cone(r,h,c,x,y,z,p,seg){return mesh(new THREE.ConeGeometry(r,h,seg||14),mat(c,.8),x,y,z,p);}
@@ -741,11 +972,11 @@ var rngSeed=7;function rnd(){rngSeed=(rngSeed*16807)%2147483647;return (rngSeed-
  flowers.forEach(function(s,i){fIm.setColorAt(i,new THREE.Color(fCols[i%5]));});
  if(fIm.instanceColor)fIm.instanceColor.needsUpdate=true;
  /* 草丛 */
- var grassG=new THREE.ConeGeometry(.34,.85,6),grasses=[];
+ var grassG=new THREE.ConeGeometry(.24,.58,6),grasses=[];
  tries=0;while(grasses.length<520&&tries<4000){tries++;var a3=rnd()*6.28,r3=3+rnd()*64,x3=Math.cos(a3)*r3,z3=Math.sin(a3)*r3,h3=terrainH(x3,z3);
   if(h3<1.2||h3>9)continue;grasses.push([x3,h3,z3]);}
- inst(grassG,new THREE.MeshStandardMaterial({color:0x3da33d,roughness:.95,flatShading:true}),grasses,function(d,s){
-  d.position.set(s[0],s[1]+.4,s[2]);d.scale.setScalar(.8+rnd()*1.1);d.rotation.set((rnd()-.5)*.3,rnd()*6,(rnd()-.5)*.3);});
+ inst(grassG,new THREE.MeshStandardMaterial({color:0x4fbf57,roughness:.95,flatShading:true}),grasses,function(d,s){
+  d.position.set(s[0],s[1]+.26,s[2]);d.scale.setScalar(.75+rnd()*.85);d.rotation.set((rnd()-.5)*.3,rnd()*6,(rnd()-.5)*.3);});
  /* 岩石 */
  var rockG=new THREE.IcosahedronGeometry(1,0),rocks=[];
  tries=0;while(rocks.length<90&&tries<2500){tries++;var a4=rnd()*6.28,r4=10+rnd()*66,x4=Math.cos(a4)*r4,z4=Math.sin(a4)*r4,h4=terrainH(x4,z4);
@@ -769,6 +1000,18 @@ function house(x,z,ry,wall,roof,big){
   win.material=new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffb703,emissiveIntensity:.35,roughness:.4});
   box(1.16,.12,.14,0xffffff,wx,hh*.62+.56,d/2+.06,g);});
  box(.7,1.5,.7,0xb08968,w/3,hh+1.2,-d/5,g);
+ /* 产品级细节：石基座、檐口、屋脊、门楣雨棚、花箱、窗框十字 */
+ box(w+.5,.55,d+.5,0x9a938a,0,.27,0,g);
+ box(w+.34,.22,d+.34,0xffffff,0,hh+.02,0,g);
+ var ridge=box(w*.72,.2,.34,roof,0,hh+(big?3.02:2.32),0,g);
+ var awn=box(2.1,.1,1.05,roof,0,2.32,d/2+.55,g);awn.rotation.x=.42;
+ box(1.5,.16,.3,0xffffff,0,2.14,d/2+.1,g);
+ [-w/4,w/4].forEach(function(wx){
+  box(1.24,.3,.34,0x8a5a2b,wx,hh*.62-.68,d/2+.18,g);
+  sph(.17,0xff6b9d,wx-.36,hh*.62-.46,d/2+.24,g);sph(.15,0xffd23f,wx,hh*.62-.42,d/2+.26,g);sph(.17,0xc084fc,wx+.36,hh*.62-.46,d/2+.24,g);
+  box(.09,1,.15,0xffffff,wx,hh*.62,d/2+.07,g);box(1,.09,.15,0xffffff,wx,hh*.62,d/2+.07,g);
+ });
+ sph(.3,0xffd23f,-w/2+.4,hh+.5,d/2+.2,g); /* 墙角小灯笼 */
  addCollider(x,z,Math.max(w,d)*.62);
  return g;
 }
@@ -925,6 +1168,18 @@ function buildTrainer(isProf){
   box(.72,.3,.36,0x2b5ea7,0,1.86,-.45,g);
   var ball=sph(.17,0xffffff,.34,1.15,-.62,g);
   sph(.17,0xff4757,.34,1.2,-.62,g,1,.55,1);
+ }
+ /* 围巾 / 腰带 / 袖口 / 发梢 / 帽徽 */
+ var scarf=mesh(new THREE.TorusGeometry(.42,.16,10,22),mat(isProf?0xc2410c:0xffd23f,.8),0,2.06,.05,g);
+ scarf.rotation.x=Math.PI/2.25;
+ box(.98,.2,.58,0x33404d,0,1.02,0,g);
+ sph(.11,0xffd23f,0,1.02,.31,g);
+ [armL,armR].forEach(function(arm){cyl(.2,.22,.24,0xffffff,0,-.72,0,arm,10);});
+ if(!isProf){
+  [-.3,0,.3].forEach(function(hx,i){var spike=cone(.17,.55,hair,hx,2.78,-.34,g,8);spike.rotation.x=-.75;spike.rotation.z=(i-1)*-.3;});
+  sph(.16,0xffffff,0,2.86,.44,g,1,1,.45);sph(.16,0xff4757,0,2.92,.45,g,1,.55,.45);
+ }else{
+  box(.3,.42,.08,0xff4757,.28,1.72,.31,g); /* 胸牌 */
  }
  g.userData={legL:legL,legR:legR,armL:armL,armR:armR,torso:torso};
  var blob=new THREE.Mesh(new THREE.CircleGeometry(.85,20),
@@ -1726,6 +1981,13 @@ function buildCreature(sp){
   var core=sph(.24,0xffd23f,0,1.5,.88,g);
   core.material=new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xffb703,emissiveIntensity:1.2});
  }
+ /* 属性宝珠：悬浮在头顶侧方，物种剪影之外再添标志 */
+ var gemOrb=sph(sp.legend?.3:.2,new THREE.Color(TYPES[sp.type].color).getHex(),.95,2.55,.2,g);
+ gemOrb.material=new THREE.MeshStandardMaterial({color:new THREE.Color(TYPES[sp.type].color).getHex(),emissive:new THREE.Color(TYPES[sp.type].color).getHex(),emissiveIntensity:.85,roughness:.25});
+ parts.gem=gemOrb;
+ var halo=new THREE.Mesh(new THREE.TorusGeometry(sp.legend?1.55:.95,.045,8,40),
+  new THREE.MeshBasicMaterial({color:new THREE.Color(TYPES[sp.type].color).getHex(),transparent:true,opacity:.5}));
+ halo.rotation.x=Math.PI/2;halo.position.y=.1;g.add(halo);parts.halo=halo;
  g.userData.parts=parts;
  var blob=new THREE.Mesh(new THREE.CircleGeometry(sp.legend?1.7:1.05,20),
   new THREE.MeshBasicMaterial({color:0x06331a,transparent:true,opacity:.28,depthWrite:false}));
@@ -1875,11 +2137,12 @@ function toast(t,d,ms){
 }
 function caughtCount(){return Object.keys(G.caught).length;}
 function updateHUD(){
- $("ballCount").textContent=G.balls;$("coinCount").textContent=G.coins;
+ $("ballCount").textContent=G.balls;$("coinCount").textContent=G.coins;$("badgeCount").textContent=Object.keys(G.badges).length+"/8";
  var p=partner();
  $("partnerName").textContent=(p.evolved&&typeof evoName==="function"?evoName(p.sp):p.sp.name)+(p.shiny?" ✨":"");$("partnerLv").textContent="Lv."+p.lv;
  var orb=$("partnerOrb");orb.textContent=p.sp.name[0];
  orb.style.background="radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),#"+p.sp.color.toString(16).padStart(6,"0");
+ var pt=$("partnerType");pt.textContent=p.sp.type;pt.style.background=TYPES[p.sp.type].color;
  var pct=Math.max(0,p.hp/p.maxHp*100),bar=$("partnerHp");
  bar.style.width=pct+"%";bar.className="hpfill"+(pct<28?" low":"");
  $("captureLabel").textContent=(typeof battle!=="undefined"&&battle&&battle.wild.trainer)?"训练家对战不可收服":"投掷精灵球 ×"+G.balls;
@@ -1983,8 +2246,8 @@ function checkZone(){
   var first=currentZone==="";currentZone=zn.name;
   if(G.started&&!first||G.started){
    $("zoneTitle").textContent=zn.name;$("zoneSub").textContent=zn.en;
-   $("zoneName").style.opacity=1;clearTimeout(zoneTimer);
-   zoneTimer=setTimeout(function(){$("zoneName").style.opacity=0;},2600);
+   $("zoneName").style.opacity=1;document.body.classList.add("cinematic");clearTimeout(zoneTimer);
+   zoneTimer=setTimeout(function(){$("zoneName").style.opacity=0;document.body.classList.remove("cinematic");},2800);
   }
  }
 }
@@ -2329,6 +2592,12 @@ function startBattle(wild){
  partnerMesh.rotation.y=Math.atan2(ep.x-stand.x,ep.z-stand.z);
  wild.group.rotation.y=Math.atan2(stand.x-ep.x,stand.z-ep.z);
  battle.mid=ep.clone().add(stand).multiplyScalar(.5);
+ if(window.__showBattleStage)window.__showBattleStage(battle.mid,wild);
+ /* 入场：伙伴跃入、野生精灵抖擞 */
+ var standY=partnerMesh.position.y;
+ tween(.55,function(k){partnerMesh.position.y=standY+Math.sin(k*Math.PI)*1.5;partnerMesh.rotation.y+=.0;});
+ burst(stand.clone().add(new THREE.Vector3(0,1.2,0)),new THREE.Color(TYPES[partner().sp.type].color).getHex(),34,4,.46);
+ burst(ep.clone().add(new THREE.Vector3(0,1.6,0)),new THREE.Color(TYPES[wild.sp.type].color).getHex(),30,4,.46);
  var side=new THREE.Vector3(-dir.z,0,dir.x);
  battle.camPos=battle.mid.clone().add(side.multiplyScalar(11)).add(new THREE.Vector3(0,4.6,0));
  if(wild.legend){sfx("roar");burst(ep.clone().add(new THREE.Vector3(0,3,0)),0xc084fc,60,6,.55);}
@@ -2466,6 +2735,7 @@ function playerMove(idx){
  }
  var res=calcDamage(me,en,mv[1]);
  if(battle.enShield){res.dmg=Math.max(1,Math.round(res.dmg*.35));battle.enShield=false;}
+ if(window.__skillFx)window.__skillFx(me.sp.type,partnerMesh.position.clone().add(new THREE.Vector3(0,1.6,0)),battle.wild.group.position.clone().add(new THREE.Vector3(0,1.6,0)),mv[1]);
  lunge(partnerMesh,battle.wild.group.position,function(){
   en.hp=Math.max(0,en.hp-res.dmg);
   shakeMesh(battle.wild.group);
@@ -2500,6 +2770,7 @@ function enemyTurn(){
  }
  var res=calcDamage(en,me,mv[1]);
  if(battle.myShield){res.dmg=Math.max(1,Math.round(res.dmg*.35));battle.myShield=false;}
+ if(window.__skillFx)window.__skillFx(en.sp.type,battle.wild.group.position.clone().add(new THREE.Vector3(0,1.6,0)),partnerMesh.position.clone().add(new THREE.Vector3(0,1.6,0)),mv[1]);
  lunge(battle.wild.group,partnerMesh.position,function(){
   me.hp=Math.max(0,me.hp-res.dmg);
   shakeMesh(partnerMesh);
@@ -2520,6 +2791,7 @@ function removeWild(wild,respawn){
  }
 }
 function endBattleUI(){
+ if(window.__hideBattleStage)window.__hideBattleStage();
  $("battle").classList.remove("show");
  battle=null;G.mode="explore";updateHUD();
 }
@@ -2570,7 +2842,10 @@ function winBattle(captured){
   removeWild(wild,true);
  }
  checkAchievements();checkUnlocks(true);saveGame();
- setTimeout(function(){endBattleUI();checkEvolution(partner());saveGame();},captured?650:1050);
+ setTimeout(function(){
+  if(window.__showVictory)window.__showVictory(wild,captured,xp,coins,leveled,function(){endBattleUI();checkEvolution(partner());saveGame();});
+  else{endBattleUI();checkEvolution(partner());saveGame();}
+ },captured?650:1050);
 }
 function loseBattle(){
  if(!battle)return;
@@ -2707,7 +2982,7 @@ function drawWorldMap(cv,mini){
  var scale=Math.min(S/990,S/1010);
  function P(x,z){return[S/2+x*scale,S/2+(z+175)*scale];}
  /* 航线 */
- ctx.strokeStyle="rgba(155,231,255,.85)";ctx.lineWidth=mini?2:3.5;ctx.setLineDash([9,8]);ctx.lineCap="round";
+ ctx.strokeStyle="rgba(155,231,255,.9)";ctx.lineWidth=mini?2:3.5;ctx.setLineDash([9,8]);ctx.lineDashOffset=-(performance.now()*.03)%17;ctx.lineCap="round";
  ROUTES.forEach(function(r){
   var A=landById(r[0]),B=landById(r[1]);
   var a=landXY(A,A.port.ex,A.port.ez),b=landXY(B,B.port.ex,B.port.ez);
@@ -2751,11 +3026,11 @@ function drawWorldMap(cv,mini){
    ctx.strokeStyle="#7a4400";ctx.stroke();
   }
   if(!mini){
-   ctx.font="900 "+(S*.036)+"px 'PingFang SC','Microsoft YaHei',sans-serif";ctx.textAlign="center";
+   ctx.font="900 "+(S*.046)+"px 'PingFang SC','Microsoft YaHei',sans-serif";ctx.textAlign="center";
    ctx.lineWidth=6;ctx.strokeStyle="rgba(6,40,66,.88)";
    var label=(unlocked?"":"🔒 ")+L.name;
    ctx.strokeText(label,c[0],c[1]-4);ctx.fillStyle="#fff";ctx.fillText(label,c[0],c[1]-4);
-   ctx.font="700 "+(S*.025)+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+   ctx.font="700 "+(S*.032)+"px 'PingFang SC','Microsoft YaHei',sans-serif";
    ctx.lineWidth=5;ctx.strokeText(unlocked?L.town.name:"未解锁",c[0],c[1]+S*.028);
    ctx.fillStyle=unlocked?"#ffe9a8":"#cbd5e1";ctx.fillText(unlocked?L.town.name:"未解锁",c[0],c[1]+S*.028);
   }
@@ -2767,6 +3042,19 @@ function drawWorldMap(cv,mini){
   ctx.lineWidth=5;ctx.strokeStyle="rgba(6,40,66,.9)";
   ctx.strokeText("★ "+qt.label,qp[0],qp[1]-42);
   ctx.fillStyle="#ffd23f";ctx.fillText("★ "+qt.label,qp[0],qp[1]-42);
+ }
+ /* 经纬网格 + 罗盘 */
+ ctx.strokeStyle="rgba(255,255,255,.1)";ctx.lineWidth=1;
+ for(var gl=0;gl<=8;gl++){ctx.beginPath();ctx.moveTo(S*gl/8,0);ctx.lineTo(S*gl/8,S);ctx.stroke();ctx.beginPath();ctx.moveTo(0,S*gl/8);ctx.lineTo(S,S*gl/8);ctx.stroke();}
+ if(!mini){
+  var cxr=S*.9,cyr=S*.1,cr=S*.052;
+  ctx.save();ctx.translate(cxr,cyr);
+  ctx.beginPath();ctx.arc(0,0,cr,0,6.29);ctx.fillStyle="rgba(6,40,66,.72)";ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#ffd23f";ctx.stroke();
+  for(var ci2=0;ci2<4;ci2++){ctx.save();ctx.rotate(ci2*Math.PI/2);
+   ctx.beginPath();ctx.moveTo(0,-cr*.86);ctx.lineTo(cr*.2,0);ctx.lineTo(-cr*.2,0);ctx.closePath();
+   ctx.fillStyle=ci2===0?"#ff4757":"#ffe9a8";ctx.fill();ctx.restore();}
+  ctx.font="900 "+(S*.03)+"px sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.fillText("N",0,-cr-8);
+  ctx.restore();
  }
  var pp2=P(playerPos.x,playerPos.z);
  ctx.beginPath();ctx.arc(pp2[0],pp2[1],mini?7:11,0,6.29);
@@ -2852,13 +3140,14 @@ function openDex(){
  SPECIES.forEach(function(sp){
   var owned=G.party.filter(function(m){return m.sp.id===sp.id;});
   var seen=(G.seen||{})[sp.id]||owned.length;
-  var card=document.createElement("div");card.className="dexCard"+(seen?"":" locked");
+  var card=document.createElement("div");card.className="dexCard"+(seen?"":" locked")+(sp.legend?" legendCard":"");
   var col="#"+sp.color.toString(16).padStart(6,"0");
   var best=owned.sort(function(a,b){return b.lv-a.lv;})[0];
-  card.innerHTML='<div class="dexOrb" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),'+(seen?col:"#5a6b7a")+'">'+(seen?sp.name[0]:"?")+"</div>"+
+  card.innerHTML='<span class="dexNo">No.'+String(SPECIES.indexOf(sp)+1).padStart(3,"0")+'</span><div class="dexOrb'+(seen&&window.__creatureThumb?" art":"")+'" style="background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),'+(seen?col:"#5a6b7a")+'">'+(seen&&window.__creatureThumb?'<img src="'+window.__creatureThumb(sp.id)+'" alt="'+sp.name+'">':(seen?sp.name[0]:"?"))+"</div>"+
    '<div class="dname">'+(seen?sp.name:"？？？")+(sp.legend?' <span style="color:#e9d5ff">传说</span>':"")+"</div>"+
    '<div class="dmeta">'+(seen?(sp.type+"属性 · 栖息地："+sp.habitat+"<br>"+sp.desc):"尚未遇见，去群岛各地探索吧！")+
-   (best?"<br><b style='color:#ffd23f'>已收服 ×"+owned.length+" · 最高 Lv."+best.lv+(best.evolved?" · 已进化为"+evoName(sp):"")+"</b>":(seen?"<br>已遇见，尚未收服":""))+"</div>";
+   (best?"<br><b style='color:#ffd23f'>已收服 ×"+owned.length+" · 最高 Lv."+best.lv+(best.evolved?" · 已进化为"+evoName(sp):"")+"</b>":(seen?"<br>已遇见，尚未收服":""))+"</div>"+
+   (seen?'<div class="dexStats"><label>体力<i><b style="width:'+Math.min(100,sp.baseHp)+'%"></b></i></label><label>攻击<i><b style="width:'+Math.min(100,sp.atk*5)+'%"></b></i></label><label>速度<i><b style="width:'+Math.min(100,sp.spd*5)+'%"></b></i></label></div>':"");
   if(best){
    var idx=G.party.indexOf(best);
    var btn=document.createElement("button");
@@ -2891,6 +3180,9 @@ function applyDayNight(t){
  lerpColor(skyMat.uniforms.mid.value,0x9fd8f2,0x274b7a,t);
  lerpColor(skyMat.uniforms.bot.value,0xeaf7ff,0x3a4a6b,t);
  lerpColor(scene.fog.color,0x9fd8f2,0x16283f,t);
+ var _lid=(typeof currentLandId==="function")?currentLandId():null;
+ var _tint={coral:0xbfeee2,desert:0xffe3ae,snow:0xdcefff,ghost:0x9a8fc0,continent:0xc4dcf2}[_lid];
+ if(_tint&&t<.6){_c2.setHex(_tint);scene.fog.color.lerp(_c2,.38*(1-t));}
  sun.intensity=1.55*(1-t)+.12;moonLight.intensity=.75*t;
  hemi.intensity=.85*(1-t)+.34;
  starMat.opacity=t*.95;
@@ -3143,6 +3435,8 @@ function animateCreature(grp,sp,t,movingAmt,phase){
  if(p.ears)p.ears.forEach(function(e,i){e.rotation.x=Math.sin(t*3+phase+i)*.08;});
  if(p.flame){var s=1+Math.sin(t*11+phase)*.22;p.flame.scale.set(s,1+Math.sin(t*13+phase)*.3,s);}
  if(p.ring){p.ring.rotation.z+=.02;p.ring.position.y=1.05+Math.sin(t*2.4+phase)*.12;}
+ if(p.gem){p.gem.position.y=2.55+Math.sin(t*2.8+phase)*.16;p.gem.position.x=.95+Math.sin(t*1.6+phase)*.12;p.gem.rotation.y+=.05;}
+ if(p.halo){p.halo.material.opacity=.34+Math.sin(t*3+phase)*.16;var hs=1+Math.sin(t*2.2+phase)*.05;p.halo.scale.set(hs,hs,1);}
  if(grp.userData.evoRing)grp.userData.evoRing.rotation.z+=.03;
  if(sp.shape==="gear"&&p.ring)p.ring.rotation.z+=.025;
 }
@@ -3314,9 +3608,10 @@ function frame(){
   if(saveTimer<=0){saveTimer=14;if(G.started&&G.mode==="explore")saveGame();}
   /* 相机 */
   if(!G.started){
-   introAngle+=dt*.055;
-   camTargetPos.set(Math.sin(introAngle)*92,47+Math.sin(t*.24)*5,Math.cos(introAngle)*92);
-   camLook.set(0,4,6);
+   introAngle+=dt*.045;
+   var introR=88+Math.sin(t*.11)*13;
+   camTargetPos.set(Math.sin(introAngle)*introR,34+Math.sin(t*.2)*6,Math.cos(introAngle)*introR);
+   camLook.set(0,5,2);
    camera.position.lerp(camTargetPos,Math.min(1,dt*1.6));
    camera.lookAt(camLook);
   }else if(G.mode==="sail"){
@@ -3418,5 +3713,451 @@ window.__STARLIGHT__={G:G,LANDS:LANDS,playerPos:playerPos,sailTo:sailTo,flyTo:fl
   currentZone="";updateHUD();return L.name;}};
 requestAnimationFrame(frame);
 </script>
+<script>
+/* ================= 产品级视觉增强层 v3 =================
+   水面波光 / 天空光晕 / 星尘龙剪影 / 岸边泡沫 / 各岛氛围粒子 /
+   城镇道具与英雄树 / 战斗舞台 / 技能特效 / 胜利结算卡 */
+(function(){
+"use strict";
+var t0=performance.now();
+function V3(x,y,z){return new THREE.Vector3(x,y,z);}
+
+/* ---- 天空：更丰富的渐变 + 地平线暖光 ---- */
+try{
+ skyMat.fragmentShader=[
+  "uniform vec3 top;uniform vec3 mid;uniform vec3 bot;varying vec3 vP;",
+  "void main(){vec3 d=normalize(vP);float h=d.y;",
+  "vec3 c=h>0.1?mix(mid,top,smoothstep(0.1,0.62,h)):mix(bot,mid,smoothstep(-0.22,0.1,h));",
+  "float sunAmt=pow(max(dot(d,normalize(vec3(0.62,0.42,0.35))),0.0),18.0);",
+  "c+=vec3(1.0,0.78,0.42)*sunAmt*0.55;",
+  "float band=exp(-abs(h-0.015)*22.0);c+=vec3(1.0,0.85,0.6)*band*0.16;",
+  "gl_FragColor=vec4(c,1.0);}"].join("\n");
+ skyMat.needsUpdate=true;
+}catch(e){}
+
+/* ---- 太阳光晕精灵 ---- */
+var sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:spriteTex,color:0xffe98a,transparent:true,opacity:.85,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
+sunGlow.scale.set(190,190,1);scene.add(sunGlow);
+
+/* ---- 水面着色器：波光 + 岸边泡沫 ---- */
+var waterMats=[];
+function makeWaterMat(deep,shallow,opacity){
+ var mat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  uniforms:{uTime:{value:0},uDeep:{value:new THREE.Color(deep)},uShallow:{value:new THREE.Color(shallow)},
+   uOpacity:{value:opacity},uNight:{value:0},
+   uLands:{value:LANDS.map(function(L){return new THREE.Vector3(L.cx,L.cz,Math.max(L.rx,L.rz));})}},
+  vertexShader:[
+   "varying vec3 vW;uniform float uTime;",
+   "void main(){vec4 wp=modelMatrix*vec4(position,1.0);",
+   "wp.y+=sin(wp.x*0.14+uTime*1.3)*0.07+cos(wp.z*0.17+uTime*1.1)*0.07;",
+   "vW=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}"].join("\n"),
+  fragmentShader:[
+   "varying vec3 vW;uniform float uTime;uniform vec3 uDeep;uniform vec3 uShallow;uniform float uOpacity;uniform float uNight;uniform vec3 uLands[6];",
+   "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+   "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);",
+   "return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}",
+   "void main(){vec2 p=vW.xz;",
+   "float n1=noise(p*0.14+vec2(uTime*0.32,uTime*0.21));",
+   "float n2=noise(p*0.42-vec2(uTime*0.45,uTime*0.3));",
+   "float n3=noise(p*1.25+vec2(-uTime*0.8,uTime*0.6));",
+   "vec3 col=mix(uDeep,uShallow,n1*0.62+n2*0.3);",
+   "float sparkle=smoothstep(0.86,0.99,n2*0.55+n3*0.55);",
+   "col+=vec3(1.0,0.97,0.85)*sparkle*0.75;",
+   "float glint=pow(noise(p*0.06+vec2(uTime*0.12,0.0)),3.0);col+=vec3(1.0,0.85,0.5)*glint*0.35;",
+   "float shore=1e5;",
+   "for(int i=0;i<6;i++){float d=length(p-uLands[i].xy)-uLands[i].z;shore=min(shore,d);}",
+   "float foamBand=smoothstep(7.0,0.5,abs(shore+sin(uTime*1.6+atan(p.y,p.x)*3.0)*1.6));",
+   "float foam=foamBand*smoothstep(0.42,0.78,noise(p*0.9+uTime*0.7));",
+   "col=mix(col,vec3(1.0),clamp(foam,0.0,0.85));",
+   "col=mix(col,col*vec3(0.32,0.42,0.66),uNight);",
+   "float edgeFade=smoothstep(1320.0,760.0,length(p-vec2(0.0,-150.0)));",
+   "gl_FragColor=vec4(col,uOpacity*max(edgeFade,0.25));}"].join("\n")
+ });
+ waterMats.push(mat);return mat;
+}
+try{
+ var ocean=scene.getObjectByName("water");
+ if(ocean)ocean.material=makeWaterMat(0x0e6fb4,0x3fc4e8,.9);
+ var lake=scene.getObjectByName("lake");
+ if(lake)lake.material=makeWaterMat(0x1d8fc9,0x6fd8f2,.88);
+}catch(e){console.warn("water shader",e);}
+
+/* ---- 远景星尘龙剪影（开场与群岛上空盘旋） ---- */
+var skyDragon=null;
+try{
+ skyDragon=buildCreature(speciesById("xing"));
+ skyDragon.scale.setScalar(3.4);
+ skyDragon.traverse(function(o){
+  if(o.isMesh){o.castShadow=false;
+   if(o.material&&o.material.color){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.92;}}
+ });
+ scene.add(skyDragon);
+}catch(e){}
+
+/* ---- 低空云海环（开场前景层） ---- */
+var cloudSea=[];
+try{
+ var cm2=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88,flatShading:true,emissive:0xfff2cf,emissiveIntensity:.14});
+ for(var ci=0;ci<26;ci++){
+  var cl=new THREE.Group(),n=3+Math.floor(Math.random()*3);
+  for(var cj=0;cj<n;cj++){
+   var s=new THREE.Mesh(new THREE.SphereGeometry(3+Math.random()*4,12,9),cm2);
+   s.position.set(cj*4.4-n*2,Math.random()*1.8,Math.random()*3-1.5);s.scale.y=.62;cl.add(s);
+  }
+  var ang=ci/26*Math.PI*2,rad=118+Math.random()*46;
+  cl.position.set(Math.cos(ang)*rad,15+Math.random()*13,Math.sin(ang)*rad);
+  cl.userData={ang:ang,rad:rad,sp:.004+Math.random()*.005,y:cl.position.y};
+  scene.add(cl);cloudSea.push(cl);
+ }
+}catch(e){}
+
+/* ---- 各岛氛围粒子（花瓣/沙尘/雪晶/萤火/火花） ---- */
+var ambientSystems=[];
+try{
+ var ambCfg={star:{c:0xffd9ec,n:260,size:.5},coral:{c:0xffb3d9,n:240,size:.5},desert:{c:0xffe3ae,n:300,size:.42},
+  snow:{c:0xffffff,n:320,size:.55},ghost:{c:0xaef29a,n:260,size:.6},continent:{c:0xffe45e,n:220,size:.45}};
+ LANDS.forEach(function(L){
+  var cfg=ambCfg[L.id];if(!cfg)return;
+  var count=LOWFX?Math.floor(cfg.n*.45):cfg.n;
+  var geo=new THREE.BufferGeometry(),pos=new Float32Array(count*3),seed=new Float32Array(count);
+  for(var i=0;i<count;i++){
+   var a=Math.random()*6.28,q=Math.sqrt(Math.random())*.92;
+   var x=L.cx+Math.cos(a)*q*L.rx,z=L.cz+Math.sin(a)*q*L.rz;
+   pos[i*3]=x;pos[i*3+1]=Math.max(terrainH(x,z),.5)+.8+Math.random()*7;pos[i*3+2]=z;
+   seed[i]=Math.random()*10;
+  }
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  var m=new THREE.PointsMaterial({size:cfg.size,map:spriteTex,transparent:true,opacity:.8,depthWrite:false,color:cfg.c});
+  var pts=new THREE.Points(geo,m);scene.add(pts);
+  ambientSystems.push({pts:pts,seed:seed,land:L,base:pos.slice()});
+ });
+}catch(e){}
+
+/* ---- 城镇道具：彩旗串 / 木桶货箱 / 栅栏 / 石板路 / 英雄树 / 花丛 ---- */
+var flagMeshes=[];
+function heroTree(x,z,canopy,scale,parent){
+ var h=terrainH(x,z);if(h<1.2)return;
+ var g=new THREE.Group();g.position.set(x,h,z);g.scale.setScalar(scale||1);parent.add(g);
+ var trunk=cyl(.3,.55,3.4,0x7a4a21,0,1.7,0,g,9);trunk.rotation.z=.06;
+ cyl(.16,.26,2.1,0x7a4a21,.75,3.6,0,g,8).rotation.z=-.6;
+ cyl(.14,.22,1.9,0x7a4a21,-.7,3.7,.2,g,8).rotation.z=.62;
+ var blobs=[[0,5.3,0,2.3],[1.6,4.6,.4,1.6],[-1.6,4.7,-.3,1.7],[.5,6.3,-.5,1.5],[-.6,4.3,.9,1.3]];
+ blobs.forEach(function(b,i){
+  var m=sph(b[3],canopy,b[0],b[1],b[2],g,1,.88,1);
+  m.material=new THREE.MeshStandardMaterial({color:canopy,roughness:.9,flatShading:true});
+  m.material.color.offsetHSL(0,0,(i-2)*.022);
+ });
+ for(var i=0;i<9;i++){
+  var a=Math.random()*6.28;
+  sph(.17,[0xff6b9d,0xffd23f,0xff8c42][i%3],Math.cos(a)*2.1,4.6+Math.random()*1.7,Math.sin(a)*2.1,g);
+ }
+ addCollider(x,z,.8);
+}
+try{
+ var canopyByBiome={meadow:0x3da33d,coral:0x2fae5f,desert:0x8fbf4d,snow:0x2e7d5b,ghost:0x5f7a66,continent:0x3da33d};
+ LANDS.forEach(function(L){
+  var grp=L.id==="star"?scene:(landGroups[L.id]||scene);
+  var town=landXY(L,L.town.dx,L.town.dz);
+  var tr=L.townR||17;
+  /* 彩旗串：镇广场四角 */
+  var flagCols=[0xff6b6b,0xffd23f,0x4cc9f0,0x7bed9f,0xc084fc,0xff9f1a];
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(corner,ci2){
+   var px=town.x+corner[0]*tr*.62,pz=town.z+corner[1]*tr*.62,ph=terrainH(px,pz);
+   cyl(.09,.12,5.2,0x7a4a21,px,ph+2.6,pz,grp,8);
+   sph(.22,0xffd23f,px,ph+5.35,pz,grp);
+   var qx=town.x,pz2=town.z,qh=terrainH(qx,pz2)+6.4;
+   for(var fi=1;fi<9;fi++){
+    var ft=fi/9;
+    var fx=px+(qx-px)*ft,fz=pz+(pz2-pz)*ft;
+    var fy=(ph+5.1)+(qh-(ph+5.1))*ft-Math.sin(ft*Math.PI)*1.15;
+    var flag=cone(.34,.78,flagCols[(fi+ci2)%6],fx,fy-.4,fz,grp,4);
+    flag.rotation.x=Math.PI;flag.scale.z=.22;flag.castShadow=false;
+    flagMeshes.push({m:flag,ph:Math.random()*6});
+   }
+  });
+  /* 木桶与货箱簇 */
+  [[-6,10],[7,11],[-10,-3],[11,-4]].forEach(function(off){
+   var bx=town.x+off[0],bz=town.z+off[1],bh=terrainH(bx,bz);
+   cyl(.52,.58,1.15,0xa9743f,bx,bh+.58,bz,grp,12);
+   cyl(.56,.56,.12,0x7a4a21,bx,bh+1.12,bz,grp,12);
+   box(.95,.95,.95,0xc98d4b,bx+1.15,bh+.48,bz+.3,grp).rotation.y=.4;
+   box(.7,.7,.7,0xb98a52,bx+1.1,bh+1.3,bz+.3,grp).rotation.y=-.2;
+  });
+  /* 英雄树：城镇与野外地标旁 */
+  var treeSpots=[[town.x-tr*.95,town.z+4],[town.x+tr*.95,town.z-3]];
+  if(L.landmark){var lm=landXY(L,L.landmark.dx,L.landmark.dz);treeSpots.push([lm.x+13,lm.z+7],[lm.x-14,lm.z+5]);}
+  if(L.guardian){var gp=landXY(L,L.guardian.dx,L.guardian.dz);treeSpots.push([gp.x+10,gp.z+6]);}
+  treeSpots.forEach(function(sp,i){heroTree(sp[0],sp[1],canopyByBiome[L.biome]||0x3da33d,1.05+(i%3)*.22,grp);});
+  /* 石板路：沿主路径铺石 */
+  var segs=L.id==="star"?PATHS:landPaths(L);
+  var slabPos=[];
+  segs.forEach(function(sg){
+   var len=Math.hypot(sg[2]-sg[0],sg[3]-sg[1]),steps=Math.floor(len/3.4);
+   for(var si=1;si<steps;si++){
+    var tt=si/steps,x=sg[0]+(sg[2]-sg[0])*tt,z=sg[1]+(sg[3]-sg[1])*tt;
+    var h=terrainH(x,z);if(h<1.15||h>10)continue;
+    slabPos.push([x+(Math.random()-.5)*1.4,h,z+(Math.random()-.5)*1.4,Math.random()*3]);
+   }
+  });
+  if(slabPos.length){
+   var slabIm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.95,1.05,.16,7),
+    new THREE.MeshStandardMaterial({color:0xe0d3ae,roughness:.95,flatShading:true}),slabPos.length);
+   var dummy=new THREE.Object3D();
+   slabPos.forEach(function(sp,i){
+    dummy.position.set(sp[0],sp[1]+.09,sp[2]);dummy.rotation.set(0,sp[3],0);
+    dummy.scale.set(1,.9+Math.random()*.3,1);dummy.updateMatrix();slabIm.setMatrixAt(i,dummy.matrix);
+   });
+   slabIm.receiveShadow=true;grp.add(slabIm);
+  }
+  /* 花丛与灌木簇 */
+  var bushN=LOWFX?40:90,bushPos=[];
+  var tries=0;
+  while(bushPos.length<bushN&&tries<bushN*24){tries++;
+   var a=Math.random()*6.28,q=Math.sqrt(Math.random())*.9;
+   var x=L.cx+Math.cos(a)*q*L.rx,z=L.cz+Math.sin(a)*q*L.rz,h=terrainH(x,z);
+   if(h<1.3||h>9.5)continue;
+   if(Math.hypot(x-town.x,z-town.z)<tr+3)continue;
+   bushPos.push([x,h,z]);
+  }
+  if(bushPos.length){
+   var bushIm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.85,1),
+    new THREE.MeshStandardMaterial({roughness:.92,flatShading:true}),bushPos.length);
+   var d2=new THREE.Object3D(),bc=new THREE.Color();
+   bushPos.forEach(function(sp,i){
+    var sc=.7+Math.random()*.9;
+    d2.position.set(sp[0],sp[1]+.5*sc,sp[2]);d2.scale.set(sc,sc*.78,sc);d2.rotation.y=Math.random()*6;
+    d2.updateMatrix();bushIm.setMatrixAt(i,d2.matrix);
+    bc.setHex(canopyByBiome[L.biome]||0x3da33d);bc.offsetHSL((Math.random()-.5)*.03,0,(Math.random()-.5)*.09);
+    bushIm.setColorAt(i,bc);
+   });
+   if(bushIm.instanceColor)bushIm.instanceColor.needsUpdate=true;
+   bushIm.castShadow=true;grp.add(bushIm);
+   var flIm=new THREE.InstancedMesh(new THREE.SphereGeometry(.15,8,6),
+    new THREE.MeshStandardMaterial({roughness:.55,emissive:0x332200}),bushPos.length*3);
+   var fc=[0xff6b9d,0xffd23f,0xffffff,0xc084fc];
+   bushPos.forEach(function(sp,i){
+    for(var k=0;k<3;k++){
+     d2.position.set(sp[0]+(Math.random()-.5)*1.5,sp[1]+.95+Math.random()*.4,sp[2]+(Math.random()-.5)*1.5);
+     d2.scale.setScalar(.8+Math.random()*.8);d2.rotation.set(0,0,0);d2.updateMatrix();
+     flIm.setMatrixAt(i*3+k,d2.matrix);flIm.setColorAt(i*3+k,new THREE.Color(fc[(i+k)%4]));
+    }
+   });
+   if(flIm.instanceColor)flIm.instanceColor.needsUpdate=true;
+   grp.add(flIm);
+  }
+ });
+ /* 路灯光晕 */
+ animated.lanterns.forEach(function(bulb){
+  var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:spriteTex,color:0xffd98a,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+  glow.scale.set(2.6,2.6,1);bulb.add(glow);
+ });
+}catch(e){console.warn("props",e);}
+
+/* ---- 战斗舞台 ---- */
+var stage=null,stageRing=null,stageCrystals=[];
+try{
+ stage=new THREE.Group();stage.visible=false;scene.add(stage);
+ var disc=cyl(6.4,6.9,.5,0xe8e2d4,0,.25,0,stage,36);
+ disc.receiveShadow=true;
+ cyl(5.2,5.2,.56,0xf7efdc,0,.28,0,stage,36);
+ stageRing=mesh(new THREE.TorusGeometry(5.6,.13,10,56),
+  new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xffb703,emissiveIntensity:1.1,transparent:true,opacity:.95}),0,.62,0,stage);
+ stageRing.rotation.x=Math.PI/2;
+ var inner=mesh(new THREE.TorusGeometry(2.6,.07,8,44),
+  new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffe9a8,emissiveIntensity:.7,transparent:true,opacity:.8}),0,.6,0,stage);
+ inner.rotation.x=Math.PI/2;
+ for(var i=0;i<8;i++){
+  var a=i/8*Math.PI*2,px=Math.cos(a)*7.3,pz=Math.sin(a)*7.3;
+  var cry=cone(.42,2.3,0xc084fc,px,1.35,pz,stage,6);
+  cry.material=new THREE.MeshPhysicalMaterial({color:0xc084fc,emissive:0x8b3dff,emissiveIntensity:.6,roughness:.2,transparent:true,opacity:.94});
+  cry.rotation.z=Math.cos(a)*-.18;cry.rotation.x=Math.sin(a)*.18;
+  stageCrystals.push(cry);
+ }
+}catch(e){}
+window.__showBattleStage=function(mid,wild){
+ if(!stage)return;
+ var gy=Math.max(terrainH(mid.x,mid.z),.45);
+ stage.position.set(mid.x,gy-.42,mid.z);
+ var lid=currentLandId();
+ var col=lid?new THREE.Color(landById(lid).color).getHex():0xffd23f;
+ if(wild&&wild.legend)col=0xc084fc;
+ stageRing.material.color.setHex(col);stageRing.material.emissive.setHex(col);
+ stage.visible=true;
+ stage.scale.setScalar(.6);
+ tween(.5,function(k){stage.scale.setScalar(.6+.4*k);});
+ burst(mid.clone().add(V3(0,1,0)),col,42,5,.48);
+ document.body.classList.add("cinematic");
+};
+window.__hideBattleStage=function(){
+ if(stage)stage.visible=false;
+ document.body.classList.remove("cinematic");
+};
+
+/* ---- 技能特效 ---- */
+window.__skillFx=function(type,from,to,power){
+ try{
+  var col=new THREE.Color(TYPES[type]?TYPES[type].color:"#ffffff").getHex();
+  var n=power>=24?14:10;
+  for(var i=0;i<n;i++){
+   (function(idx){
+    setTimeout(function(){
+     var orb=sph(.2+Math.random()*.14,col,from.x,from.y,from.z,scene);
+     orb.material=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95});
+     orb.castShadow=false;
+     var jitter=V3((Math.random()-.5)*1.1,(Math.random()-.5)*.8,(Math.random()-.5)*1.1);
+     tween(.34,function(k){
+      orb.position.lerpVectors(from,to,k);
+      orb.position.y+=Math.sin(k*Math.PI)*1.15;
+      orb.position.add(jitter.clone().multiplyScalar(Math.sin(k*Math.PI)*.6));
+      orb.scale.setScalar(1+Math.sin(k*Math.PI)*.7);
+     },function(){scene.remove(orb);});
+    },idx*36);
+   })(i);
+  }
+  if(type==="电"){
+   var pts=[],seg=7;
+   for(var j=0;j<=seg;j++){
+    var tt=j/seg;
+    pts.push(V3(from.x+(to.x-from.x)*tt+(j&&j<seg?(Math.random()-.5)*1.2:0),
+                from.y+(to.y-from.y)*tt+Math.sin(tt*Math.PI)*1.1+(j&&j<seg?(Math.random()-.5)*.9:0),
+                from.z+(to.z-from.z)*tt+(j&&j<seg?(Math.random()-.5)*1.2:0)));
+   }
+   var line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({color:0xffe45e,transparent:true,opacity:1}));
+   scene.add(line);
+   tween(.4,function(k){line.material.opacity=1-k;},function(){scene.remove(line);});
+  }
+  setTimeout(function(){
+   burst(to,col,power>=24?58:40,power>=24?6.4:5,.5);
+   burst(to,0xffffff,20,3.6,.4);
+   var ring=mesh(new THREE.TorusGeometry(.7,.09,8,40),
+    new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95}),to.x,to.y-.9,to.z,scene);
+   ring.rotation.x=Math.PI/2;ring.castShadow=false;
+   tween(.55,function(k){
+    ring.scale.setScalar(1+k*4.6);ring.material.opacity=.95*(1-k);
+   },function(){scene.remove(ring);});
+   var flash=new THREE.Sprite(new THREE.SpriteMaterial({map:spriteTex,color:col,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+   flash.position.copy(to);flash.scale.set(2,2,1);scene.add(flash);
+   tween(.38,function(k){flash.scale.set(2+k*5,2+k*5,1);flash.material.opacity=.95*(1-k);},
+    function(){scene.remove(flash);});
+  },360);
+ }catch(e){}
+};
+
+/* ---- 胜利结算卡 ---- */
+var victoryCb=null;
+window.__showVictory=function(wild,captured,xp,coins,leveled,cb){
+ victoryCb=cb;
+ var me=partner();
+ document.getElementById("victoryTitle").textContent=
+  wild.legend?"🏆 冠军诞生！":(wild.trainer?"🏵️ 道馆胜利！":(captured?"🎉 收服成功！":"⚔️ 战斗胜利！"));
+ var orb=document.getElementById("victoryOrb");
+ orb.textContent=wild.sp.name[0];
+ orb.style.background="radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),#"+wild.sp.color.toString(16).padStart(6,"0");
+ document.getElementById("victoryDesc").innerHTML=
+  (captured?"<b>"+wild.sp.name+"</b> 加入了你的队伍！":("击败了 <b>"+(wild.guardianName||("野生的 "+wild.sp.name))+"</b>"))+
+  (leveled?"<br><b style='color:#ffe98a'>"+me.sp.name+" 升级到 Lv."+me.lv+"！</b>":"");
+ document.getElementById("victoryLv").textContent=me.sp.name+" Lv."+me.lv;
+ document.getElementById("victoryXpTxt").textContent="+"+xp+" XP";
+ var rewards='<span class="chip"><span class="coinIco">星</span>星币 +'+coins+'</span>';
+ if(wild.trainer)rewards+='<span class="chip">🏵️ '+BADGE_NAMES[wild.badge]+'</span>';
+ if(captured)rewards+='<span class="chip">📖 图鉴 '+caughtCount()+'/'+SPECIES.length+'</span>';
+ document.getElementById("victoryRewards").innerHTML=rewards;
+ var modal=document.getElementById("victoryModal");
+ modal.classList.add("show");
+ var bar=document.getElementById("victoryXp");
+ bar.style.width="0%";
+ var need=me.lv*22,pct=me.lv>=30?100:Math.min(100,Math.round(me.xp/need*100));
+ requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.width=pct+"%";});});
+ for(var i=0;i<4;i++)(function(k){setTimeout(function(){
+  burst(playerPos.clone().add(V3((Math.random()-.5)*10,7+Math.random()*4,(Math.random()-.5)*10)),
+   [0xffd23f,0xff6b9d,0x4cc9f0,0x7bed9f][k],44,5.4,.48);
+ },k*260);})(i);
+};
+document.getElementById("victoryBtn").addEventListener("click",function(){
+ document.getElementById("victoryModal").classList.remove("show");
+ sfx("click");
+ if(victoryCb){var f=victoryCb;victoryCb=null;f();}
+});
+
+/* ---- 精灵立绘：用同一套 3D 模型离屏渲染成卡牌立绘 ---- */
+var thumbCache={},thumbRenderer=null;
+window.__creatureThumb=function(id){
+ if(thumbCache[id])return thumbCache[id];
+ try{
+  if(!thumbRenderer){
+   thumbRenderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+   thumbRenderer.setSize(260,220);
+   thumbRenderer.outputEncoding=THREE.sRGBEncoding;
+   thumbRenderer.toneMapping=THREE.ACESFilmicToneMapping;thumbRenderer.toneMappingExposure=1.15;
+  }
+  var sp=speciesById(id);
+  var sc=new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xeaf7ff,0x5a8f5a,1.05));
+  var dl=new THREE.DirectionalLight(0xfff2cf,1.7);dl.position.set(4,7,6);sc.add(dl);
+  var rim=new THREE.DirectionalLight(new THREE.Color(TYPES[sp.type].color).getHex(),.9);rim.position.set(-5,3,-4);sc.add(rim);
+  var creature=buildCreature(sp);
+  creature.rotation.y=.55;
+  sc.add(creature);
+  var cam=new THREE.PerspectiveCamera(38,260/220,.1,60);
+  var dist=sp.legend?7.6:5.05;
+  cam.position.set(dist*.4,2.7,dist*.92);cam.lookAt(0,1.3,0);
+  thumbRenderer.render(sc,cam);
+  var url=thumbRenderer.domElement.toDataURL("image/png");
+  thumbCache[id]=url;return url;
+ }catch(e){return "";}
+};
+try{
+ document.querySelectorAll(".starterBtn").forEach(function(btn){
+  var id=btn.getAttribute("data-id"),orb=btn.querySelector(".sOrb");
+  var url=window.__creatureThumb(id);
+  if(url&&orb){orb.classList.add("art");orb.innerHTML='<img src="'+url+'" alt="">';}
+ });
+}catch(e){}
+
+/* ---- 增强层动画循环 ---- */
+function enhanceFrame(){
+ requestAnimationFrame(enhanceFrame);
+ var now=performance.now(),t=(now-t0)/1000;
+ waterMats.forEach(function(m){m.uniforms.uTime.value=t;m.uniforms.uNight.value=(typeof dayT!=="undefined")?dayT:0;});
+ sunGlow.position.copy(sunBall.position);
+ sunGlow.material.opacity=.85*(1-((typeof dayT!=="undefined")?dayT:0));
+ if(skyDragon){
+  var da=t*.045;
+  skyDragon.position.set(Math.cos(da)*150,72+Math.sin(t*.5)*6,-190+Math.sin(da)*120);
+  skyDragon.rotation.y=-da+Math.PI;
+  animateCreature(skyDragon,skyDragon.userData.sp||speciesById("xing"),t,.8,2.2);
+ }
+ cloudSea.forEach(function(cl){
+  cl.userData.ang+=cl.userData.sp*.016;
+  cl.position.x=Math.cos(cl.userData.ang)*cl.userData.rad;
+  cl.position.z=Math.sin(cl.userData.ang)*cl.userData.rad;
+  cl.position.y=cl.userData.y+Math.sin(t*.4+cl.userData.rad)*1.4;
+  cl.visible=!G.started||Math.hypot(camera.position.x-cl.position.x,camera.position.z-cl.position.z)<260;
+ });
+ ambientSystems.forEach(function(sys){
+  var d=Math.hypot(camera.position.x-sys.land.cx,camera.position.z-sys.land.cz);
+  sys.pts.visible=d<300;
+  if(!sys.pts.visible)return;
+  var pos=sys.pts.geometry.attributes.position;
+  for(var i=0;i<sys.seed.length;i++){
+   var sd=sys.seed[i];
+   pos.setX(i,sys.base[i*3]+Math.sin(t*.55+sd)*2.2);
+   pos.setY(i,sys.base[i*3+1]+Math.sin(t*.8+sd*2)*1.1);
+   pos.setZ(i,sys.base[i*3+2]+Math.cos(t*.45+sd)*2.2);
+  }
+  pos.needsUpdate=true;
+ });
+ flagMeshes.forEach(function(f){f.m.rotation.y=Math.sin(t*3.4+f.ph)*.55;});
+ if(stage&&stage.visible){
+  stageRing.rotation.z+=.008;
+  stageCrystals.forEach(function(c,i){c.position.y=1.35+Math.sin(t*2.2+i*1.3)*.16;});
+ }
+}
+enhanceFrame();
+})();
+</script>
+
 </body>
 </html>
